@@ -34,18 +34,22 @@ jobs:
           mkdir -p www
           cp index.html www/index.html
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "${{ github.event.inputs.app_name }}" "${{ github.event.inputs.package_id }}" --web-dir www
           npx cap add android
 
-      - name: Apply Custom Icon if Uploaded
+      - name: Apply Custom Icon Safely
         run: |
           if [ -f "icon.png" ]; then
-            mkdir -p assets
-            cp icon.png assets/icon-only.png
-            cp icon.png assets/icon-foreground.png
-            cp icon.png assets/icon-background.png
-            npx capacitor-assets generate --android
+            sudo apt-get update && sudo apt-get install -y imagemagick
+            convert icon.png -resize 192x192! icon_resized.png
+            for dir in android/app/src/main/res/mipmap-*; do
+              if [ -d "$dir" ]; then
+                cp icon_resized.png "$dir/ic_launcher.png"
+                cp icon_resized.png "$dir/ic_launcher_round.png"
+                cp icon_resized.png "$dir/ic_launcher_foreground.png"
+              fi
+            done
           fi
 
       - name: Build Debug APK
@@ -57,5 +61,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ github.event.inputs.app_name }}-APK
+          name: app-release-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          
