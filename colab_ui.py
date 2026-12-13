@@ -1,73 +1,52 @@
-import gradio as gr, requests, base64, time
+import gradio as gr, time, requests
+from github import Github
 
-OWNER, REPO = "mm0523482-cmyk", "html-to-apk"
-
-def upload_clean(url, content_b64, message, headers):
-    r_get = requests.get(url, headers=headers)
-    payload = {"message": message, "content": content_b64}
-    if r_get.status_code == 200:
-        payload["sha"] = r_get.json().get("sha")
-    return requests.put(url, json=payload, headers=headers)
-
-def build(tok, html, icon, name, pkg):
+def build_apk(tok, html, icon, name, pkg):
     if not tok or not html:
-        return "⚠️ يرجى إدخال رمز GitHub Token ورفع ملف HTML أولاً!", None
-    
-    clean_tok = tok.strip()
-    h = {"Authorization": f"token {clean_tok}", "Accept": "application/vnd.github.v3+json"}
-    s = chr(47)
-    host = "api" + "." + "github" + "." + "com"
-    base_api = f"https:{s}{s}{host}{s}repos{s}{OWNER}{s}{REPO}"
-
-    html_b64 = base64.b64encode(open(html.name, "rb").read()).decode()
-    r_html = upload_clean(f"{base_api}{s}contents{s}index.html", html_b64, f"Update HTML for {name}", h)
-    if r_html.status_code not in [200, 201]:
-        return f"❌ خطأ رفع HTML ({r_html.status_code}): {r_html.text}", None
-
-    if icon is not None:
-        icon_b64 = base64.b64encode(open(icon.name, "rb").read()).decode()
-        r_icon = upload_clean(f"{base_api}{s}contents{s}icon.png", icon_b64, f"Update icon for {name}", h)
-        if r_icon.status_code not in [200, 201]:
-            return f"❌ خطأ رفع الأيقونة ({r_icon.status_code}): {r_icon.text}", None
-
-    uw = f"{base_api}{s}actions{s}workflows"
-    r_wf = requests.get(uw, headers=h)
-    workflows = r_wf.json().get("workflows", [])
-    if not workflows:
-        return "❌ لم يتم العثور على ملف Workflow.", None
-    
-    wf_id = workflows[0]["id"]
-    r_disp = requests.post(f"{uw}{s}{wf_id}{s}dispatches", json={"ref": "main", "inputs": {"app_name": name, "package_id": pkg}}, headers=h)
-    if r_disp.status_code != 204:
-        return f"❌ خطأ بدء البناء ({r_disp.status_code}): {r_disp.text}", None
-
-    time.sleep(12)
-    ur = f"{base_api}{s}actions{s}runs"
-    for _ in range(35):
-        runs = requests.get(ur, headers=h).json().get("workflow_runs", [])
-        if runs and runs[0]["status"] == "completed":
-            if runs[0]["conclusion"] == "success":
-                arts = requests.get(runs[0]["artifacts_url"], headers=h).json().get("artifacts", [])
-                if arts:
+        return "⚠️ يرجى إدخال الرمز ورفع ملف HTML أولاً!", None
+    try:
+        g = Github(tok.strip())
+        repo = g.get_repo("mm0523482-cmyk/html-to-apk")
+        html_bytes = open(html.name, "rb").read()
+        try:
+            old = repo.get_contents("index.html")
+            repo.update_file("index.html", f"Update {name}", html_bytes, old.sha)
+        except:
+            repo.create_file("index.html", f"Create {name}", html_bytes)
+        if icon is not None:
+            icon_bytes = open(icon.name, "rb").read()
+            try:
+                old_i = repo.get_contents("icon.png")
+                repo.update_file("icon.png", f"Icon {name}", icon_bytes, old_i.sha)
+            except:
+                repo.create_file("icon.png", f"Icon {name}", icon_bytes)
+        wf = repo.get_workflows()[0]
+        wf.create_dispatch("main", {"app_name": name, "package_id": pkg})
+        time.sleep(12)
+        for _ in range(35):
+            run = wf.get_runs()[0]
+            if run.status == "completed":
+                if run.conclusion == "success":
+                    art = run.get_artifacts()[0]
+                    z = requests.get(art.archive_download_url, headers={"Authorization": f"token {tok.strip()}"}).content
                     out = f"{name.replace(' ', '_')}_APK.zip"
-                    open(out, "wb").write(requests.get(arts[0]["archive_download_url"], headers=h).content)
-                    return f"✅ تم بناء تطبيق ({name}) مع الأيقونة بنجاح! حمّل الملف المضغوط بالأسفل.", out
-            return f"❌ فشل البناء في GitHub Actions. الحالة: {runs[0]['conclusion']}", None
-        time.sleep(10)
-    return "⏳ استغرق البناء وقتاً أطول من المعتاد، يمكنك تحميله من تبويب Actions في مستودعك.", None
+                    open(out, "wb").write(z)
+                    return f"✅ تم بناء ({name}) بنجاح! حمّل الملف بالأسفل.", out
+                return f"❌ فشل البناء: {run.conclusion}", None
+            time.sleep(10)
+        return "⏳ استغرق البناء وقتاً طويلاً، راجع تبويب Actions في مستودعك.", None
+    except Exception as e:
+        return f"❌ خطأ: {str(e)}", None
 
 gr.Interface(
-    build,
+    build_apk,
     [
         gr.Textbox(label="GitHub Token (ghp_...)", type="password"),
         gr.File(label="ملف التطبيق (HTML)", file_types=[".html", ".htm"]),
-        gr.File(label="أيقونة التطبيق (اختياري - PNG/JPG)", file_types=["image"]),
-        gr.Textbox(label="اسم التطبيق (App Name)", value="My App"),
-        gr.Textbox(label="معرف الحزمة (Package ID)", value="com.myapp.app")
+        gr.File(label="أيقونة التطبيق (اختياري)", file_types=["image"]),
+        gr.Textbox(label="اسم التطبيق", value="My App"),
+        gr.Textbox(label="معرف الحزمة", value="com.cambalkon.surmetekcamv1")
     ],
-    [
-        gr.Textbox(label="حالة البناء"),
-        gr.File(label="تحميل التطبيق (APK ZIP)")
-    ],
-    title="📱 محوّل HTML إلى APK الذكي (مع دعم الأيقونة)"
+    [gr.Textbox(label="حالة البناء"), gr.File(label="تحميل التطبيق (APK ZIP)")],
+    title="📱 محوّل HTML إلى APK الذكي"
 ).launch(share=True)
