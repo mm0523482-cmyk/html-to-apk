@@ -2,382 +2,680 @@
 <html lang="tr" dir="ltr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Sürme Tek Cam Pro v11</title>
-<script src="https://cloudflare.com"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sürme Tek Cam - Simple v10</title>
 <style>
   :root {
-    --bg: #0f172a; --card: #1e293b; --border: #334155;
-    --primary: #3b82f6; --accent: #10b981; --danger: #ef4444;
-    --text: #f8fafc; --muted: #94a3b8;
+    --primary: #1e3a8a;
+    --primary-light: #eff6ff;
+    --accent: #0f766e;
+    --danger: #dc2626;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
   }
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding: 10px; padding-bottom: 60px; }
-  .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; background: var(--card); padding: 12px; border-radius: 12px; border: 1px solid var(--border); gap: 8px; margin-bottom: 10px; }
-  .header h1 { margin: 0; font-size: 18px; color: #38bdf8; }
-  .top-btns { display: flex; gap: 6px; flex-wrap: wrap; }
-  .btn { border: none; padding: 8px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 4px; color: white; }
-  .btn-lang { background: #475569; }
-  .btn-pdf { background: #8b5cf6; }
-  .btn-clear { background: var(--danger); }
-  .btn-primary { background: var(--primary); width: 100%; justify-content: center; padding: 12px; font-size: 15px; }
-  .btn-wa { background: #22c55e; }
-  .tabs { display: flex; overflow-x: auto; gap: 6px; margin-bottom: 12px; padding-bottom: 4px; }
-  .tab { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; white-space: nowrap; cursor: pointer; font-size: 13px; font-weight: bold; }
-  .tab.active { background: var(--primary); color: white; border-color: var(--primary); }
-  .section { display: none; background: var(--card); padding: 14px; border-radius: 12px; border: 1px solid var(--border); }
-  .section.active { display: block; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-  input, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: white; font-size: 14px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
-  th, td { border: 1px solid var(--border); padding: 8px 6px; text-align: center; }
-  th { background: #0f172a; color: #38bdf8; }
-  .badge { padding: 3px 6px; border-radius: 4px; font-size: 11px; background: #334155; }
-  .bar-visual { background: #0f172a; border: 1px solid var(--border); border-radius: 6px; height: 24px; display: flex; overflow: hidden; margin: 6px 0; }
-  .bar-piece { background: var(--primary); border-right: 1px solid #0f172a; color: white; font-size: 10px; display: flex; align-items: center; justify-content: center; }
-  .bar-waste { background: #334155; color: #94a3b8; font-size: 10px; display: flex; align-items: center; justify-content: center; flex: 1; }
-  .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
-  .filter-btn { background: #0f172a; border: 1px solid var(--border); color: var(--muted); padding: 6px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
-  .filter-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
-  .toast { position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); background: #10b981; color: white; padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: bold; display: none; z-index: 999; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+  header {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: #fff;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.15rem; }
+  .badge { background: #10b981; color: #fff; font-size: 0.75rem; padding: 2px 8px; border-radius: 99px; }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, select, input {
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    font-size: 0.92rem;
+    outline: none;
+  }
+  button { cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; border: none; transition: 0.15s; }
+  button:active { transform: scale(0.98); }
+  .btn-lang { background: #f59e0b; color: #000; }
+  .btn-img { background: #3b82f6; color: #fff; }
+  .btn-print { background: #e2e8f0; color: #0f172a; }
+  .btn-wa { background: #16a34a; color: #fff; }
+  .btn-clear { background: var(--danger); color: #fff; }
+  .btn-add { background: var(--primary); color: #fff; width: 100%; justify-content: center; padding: 11px; font-size: 1rem; margin-top: 6px; }
+  .container { max-width: 960px; margin: 16px auto; padding: 0 12px; display: flex; flex-direction: column; gap: 16px; }
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0;
+  }
+  .card-title { font-weight: 700; font-size: 1.05rem; margin: 0 0 12px 0; color: var(--primary); display: flex; justify-content: space-between; align-items: center; }
+  .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+  .field input, .field select { width: 100%; background: #f8fafc; font-weight: 600; }
+  .field input:focus, .field select:focus { border-color: var(--primary); background: #fff; }
+  .items-list { display: flex; flex-direction: column; gap: 8px; }
+  .item-chip {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; font-size: 0.9rem;
+  }
+  .item-chip strong { color: var(--primary); }
+  .del-btn { background: #fee2e2; color: #dc2626; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.92rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 9px 10px; text-align: center; vertical-align: middle; }
+  th { background: #f1f5f9; font-weight: 700; color: #1e293b; }
+  td.prof-cell { text-align: start; font-weight: 600; display: flex; align-items: center; gap: 10px; border: none; }
+  tr td:first-child { text-align: start; }
+  .prof-thumb { width: 38px; height: 38px; object-fit: contain; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; padding: 2px; }
+  .cam-row { background: #ecfdf5; font-weight: 700; }
+  .item-block { border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
+  .item-block-head { background: #e2e8f0; padding: 8px 12px; font-weight: 700; font-size: 0.9rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+  .summary-box {
+    background: var(--primary-light); border: 1px solid #93c5fd; border-radius: 10px; padding: 12px;
+    display: flex; flex-wrap: wrap; justify-content: space-around; gap: 12px; font-weight: 700; color: var(--primary);
+  }
+  .bottom-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  /* Modal */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 999;
+    align-items: center; justify-content: center; padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 12px; max-width: 600px; width: 100%; max-height: 88vh;
+    overflow-y: auto; padding: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  }
+  .img-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 10px; }
+  .img-slot { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; background: #f8fafc; }
+  .img-slot-head { font-weight: 700; font-size: 0.85rem; color: #1e293b; }
+  .img-preview-row { display: flex; align-items: center; gap: 8px; }
+  .img-preview-row img { width: 48px; height: 48px; object-fit: contain; border: 1px solid #94a3b8; border-radius: 6px; background: #fff; }
+  @media print {
+    header, .no-print, .bottom-bar { display: none !important; }
+    body { background: #fff; padding: 0; }
+    .container { max-width: 100%; margin: 0; padding: 0; }
+    .card { box-shadow: none; border: none; padding: 0; }
+    .item-block { break-inside: avoid; }
+  }
 </style>
 </head>
 <body>
 
-<div class="header">
-  <h1>🪟 Sürme Tek Cam Pro v11</h1>
-  <div class="top-btns">
-    <button class="btn btn-lang" onclick="toggleLang()" id="langBtn">🇸🇦 العربية</button>
-    <button class="btn btn-pdf" onclick="exportPDF()">🖨 Yazdır / PDF</button>
-    <button class="btn btn-clear" onclick="clearAll()">🗑 Tümünü Temizle</button>
+<header>
+  <div class="brand">
+    <span>🪟 Sürme Tek Cam</span>
+    <span class="badge">Simple</span>
   </div>
-</div>
+  <div class="top-actions">
+    <button class="btn-lang" id="langBtn" onclick="toggleLang()">🇸🇦 العربية</button>
+    <button class="btn-img" onclick="openImgModal()" id="imgModalBtn">🖼️ Profil Resimleri</button>
+    <button class="btn-print" onclick="window.print()" id="printBtnTop">🖨️ Yazdır / PDF</button>
+    <button class="btn-clear" onclick="clearAll()" id="clearBtnTop">🗑️ Tümünü Temizle</button>
+  </div>
+</header>
 
-<div class="tabs">
-  <div class="tab active" onclick="showTab(0)" data-tr="1. Ölçü Girişi" data-ar="1. إدخال المقاسات">1. Ölçü Girişi</div>
-  <div class="tab" onclick="showTab(1)" data-tr="2. Kesim ve Cam Listesi" data-ar="2. قائمة القص والزجاج">2. Kesim ve Cam Listesi</div>
-  <div class="tab" onclick="showTab(2)" data-tr="3. Boy Kesim Planı" data-ar="3. تخطيط قص البروفيل">3. Boy Kesim Planı</div>
-  <div class="tab" onclick="showTab(3)" data-tr="4. Sipariş Özeti" data-ar="4. ملخص الطلب">4. Sipariş Özeti</div>
-  <div class="tab" onclick="showTab(4)" data-tr="5. Ayarlar & Renkler" data-ar="5. الإعدادات والألوان">5. Ayarlar & Renkler</div>
-</div>
-
-<div class="section active" id="tab0">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-    <strong data-tr="Yeni Ölçü Ekle" data-ar="إضافة مقاس جديد">Yeni Ölçü Ekle</strong>
-    <button class="btn" style="background:#0284c7;" onclick="loadSamples()">📋 Örnek Ölçüler</button>
-  </div>
-  <div class="grid-2">
-    <div><label data-tr="Genişlik / En (cm)" data-ar="العرض (cm)">Genişlik / En (cm)</label><input type="number" id="inEn" value="344" step="0.1"></div>
-    <div><label data-tr="Yükseklik / Boy (cm)" data-ar="الارتفاع (cm)">Yükseklik / Boy (cm)</label><input type="number" id="inBoy" value="200" step="0.1"></div>
-  </div>
-  <div class="grid-2">
-    <div>
-      <label data-tr="Kanat / Cam Adedi (2 - 10)" data-ar="عدد الدرف / الزجاج">Kanat / Cam Adedi (2 - 10)</label>
-      <select id="inKanat">
-        <option value="2">2</option><option value="3">3</option><option value="4" selected>4</option>
-        <option value="5">5</option><option value="6">6</option><option value="7">7</option>
-        <option value="8">8</option><option value="9">9</option><option value="10">10</option>
-      </select>
+<div class="container">
+  <!-- 1. Input Card -->
+  <div class="card no-print">
+    <div class="card-title">
+      <span id="lblInputTitle">1. Yeni Ölçü Ekle</span>
+      <button style="background:#e0f2fe;color:#0369a1;padding:5px 10px;font-size:0.82rem;" onclick="loadDemo()" id="demoBtn">📋 Örnek Ölçüler</button>
     </div>
-    <div>
-      <label data-tr="Alt Kasa Tipi" data-ar="نوع المجرى السفلي">Alt Kasa Tipi</label>
-      <select id="inKasa"><option value="Eşikli">Eşikli</option><option value="Eşiksiz">Eşiksiz</option></select>
+    <div class="grid-form">
+      <div class="field">
+        <label id="lblW">Genişlik / En (cm)</label>
+        <input type="number" id="inW" step="0.1" placeholder="344">
+      </div>
+      <div class="field">
+        <label id="lblH">Yükseklik / Boy (cm)</label>
+        <input type="number" id="inH" step="0.1" placeholder="200">
+      </div>
+      <div class="field">
+        <label id="lblK">Kanat / Cam Adedi</label>
+        <select id="inK">
+          <option value="2">2 Kanat</option>
+          <option value="3">3 Kanat</option>
+          <option value="4" selected>4 Kanat</option>
+          <option value="6">6 Kanat</option>
+        </select>
+      </div>
+      <div class="field">
+        <label id="lblUst">Üst Kasa</label>
+        <select id="inUst">
+          <option value="3 Ray">Üst Kasa - 3 Ray</option>
+          <option value="5 Ray">Üst Kasa - 5 Ray</option>
+        </select>
+      </div>
+      <div class="field">
+        <label id="lblAlt">Alt Kasa</label>
+        <select id="inAlt">
+          <option value="Eşikli - 3 Ray">Eşikli Alt Kasa - 3 Ray</option>
+          <option value="Eşikli - 5 Ray">Eşikli Alt Kasa - 5 Ray</option>
+          <option value="Eşiksiz - 3 Ray">Eşiksiz Alt Kasa - 3 Ray</option>
+          <option value="Eşiksiz - 5 Ray">Eşiksiz Alt Kasa - 5 Ray</option>
+        </select>
+      </div>
+      <div class="field">
+        <label id="lblColor">Renk</label>
+        <select id="inColor">
+          <option value="Eloksal (فضي)">Eloksal (فضي)</option>
+          <option value="RAL 7016 Antrasit (أنثراسيت)">RAL 7016 Antrasit (أنثراسيت)</option>
+          <option value="RAL 9005 Siyah (أسود)">RAL 9005 Siyah (أسود)</option>
+          <option value="RAL 9016 Beyaz (أبيض)">RAL 9016 Beyaz (أبيض)</option>
+          <option value="Bronz C34 (برونزي)">Bronz C34 (برونزي)</option>
+          <option value="Altın Meşe (خشبي)">Altın Meşe (خشبي)</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-add" onclick="addItem()" id="addBtn">+ Listeye ve Tabloya Ekle</button>
+  </div>
+
+  <!-- 2. Added Items List -->
+  <div class="card no-print" id="itemsCard" style="display:none;">
+    <div class="card-title">
+      <span id="lblItemsTitle">2. Eklenen Ölçüler</span>
+      <span id="itemsCount" style="font-size:0.85rem;color:var(--muted);">0</span>
+    </div>
+    <div class="items-list" id="itemsList"></div>
+  </div>
+
+  <!-- 3. Results Table -->
+  <div class="card">
+    <div class="card-title">
+      <span id="lblResultTitle">3. Kesim ve Cam Tablosu</span>
+    </div>
+    <div id="resultsArea"></div>
+    <div class="summary-box" id="summaryBox" style="margin-top:12px;"></div>
+  </div>
+
+  <!-- Bottom Action Bar -->
+  <div class="bottom-bar no-print">
+    <button class="btn-print" onclick="window.print()" id="printBtnBot">🖨️ Yazdır / PDF</button>
+    <button class="btn-wa" onclick="copyWhatsApp()" id="waBtn">📋 WhatsApp İçin Kopyala</button>
+    <button class="btn-clear" onclick="clearAll()" id="clearBtnBot">🗑️ Tümünü Temizle</button>
+  </div>
+</div>
+
+<!-- Profile Images Modal -->
+<div class="modal-backdrop" id="imgModal">
+  <div class="modal">
+    <div class="card-title">
+      <span id="lblModalTitle">🖼️ Profil Resimleri (Tek Seferlik Yükleme)</span>
+      <button class="del-btn" onclick="closeImgModal()">✕</button>
+    </div>
+    <p style="font-size:0.84rem;color:var(--muted);margin:0 0 8px 0;" id="lblModalDesc">
+      Her profil için resim seçin; telefonda otomatik kaydedilir ve kesim tablosunda görünür.
+    </p>
+    <div class="img-grid" id="imgGrid"></div>
+    <div style="margin-top:14px;text-align:end;">
+      <button class="btn-add" style="width:auto;padding:8px 20px;" onclick="closeImgModal()" id="btnModalDone">✓ Tamam</button>
     </div>
   </div>
-  <div class="grid-2">
-    <div>
-      <label data-tr="Sistem Rayı" data-ar="نظام السكة">Sistem Rayı</label>
-      <select id="inRay"><option value="3 Ray">3 Ray</option><option value="5 Ray" selected>5 Ray</option></select>
-    </div>
-    <div><label data-tr="Profil Rengi" data-ar="لون البروفيل">Profil Rengi</label><select id="inRenk"></select></div>
-  </div>
-  <button class="btn btn-primary" onclick="addItem()">➕ Listeye Ekle</button>
-  <h4 style="margin:14px 0 6px 0;">Girilen Ölçüler (<span id="countBadge">0</span>)</h4>
-  <table>
-    <thead><tr><th>#</th><th>En</th><th>Boy</th><th>Kanat</th><th>Sistem</th><th>Renk</th><th>Sil</th></tr></thead>
-    <tbody id="itemsBody"></tbody>
-  </table>
 </div>
-
-<div class="section" id="tab1">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-    <strong>Detaylı Kesim ve Cam Listesi</strong>
-    <button class="btn btn-wa" onclick="shareWhatsApp()">📋 WhatsApp / Paylaş</button>
-  </div>
-  <div class="filter-row">
-    <button class="filter-btn active" onclick="setFilter('all', this)">Tümü</button>
-    <button class="filter-btn" onclick="setFilter('cam', this)">Sadece Cam</button>
-    <button class="filter-btn" onclick="setFilter('kasa', this)">Sadece Kasa</button>
-    <button class="filter-btn" onclick="setFilter('kanat', this)">Kanat ve Çıta</button>
-  </div>
-  <div id="printArea">
-    <table>
-      <thead><tr><th>Poz</th><th>Parça / Profil</th><th>Renk</th><th>Ölçü (cm)</th><th>Adet</th></tr></thead>
-      <tbody id="cutListBody"></tbody>
-    </table>
-  </div>
-</div>
-
-<div class="section" id="tab2">
-  <strong>Boy Kesim Optimizasyonu (600 cm)</strong>
-  <div id="optContainer" style="margin-top:10px;"></div>
-</div>
-
-<div class="section" id="tab3">
-  <strong>Malzeme ve Profil Sipariş Özeti</strong>
-  <table>
-    <thead><tr><th>Profil</th><th>Renk</th><th>Net Metre</th><th>Gereken Boy (6m)</th></tr></thead>
-    <tbody id="summaryBody"></tbody>
-  </table>
-</div>
-
-<div class="section" id="tab4">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-    <strong>Ölçü Düşüm Ayarları (cm)</strong>
-    <div style="display:flex;gap:6px;">
-      <button class="btn" style="background:#64748b;" onclick="resetSettings()">🔄 Varsayılan</button>
-      <button class="btn" style="background:var(--accent);" onclick="saveSettings()">💾 Kaydet</button>
-    </div>
-  </div>
-  <div class="grid-2">
-    <div><label>Üst/Alt Kasa Düşümü</label><input type="number" id="sUstAlt" step="0.1"></div>
-    <div><label>Yan Kasa Düşümü</label><input type="number" id="sYan" step="0.1"></div>
-    <div><label>Cam Boy Düşümü</label><input type="number" id="sCamBoy" step="0.1"></div>
-    <div><label>Çıta Boy Düşümü</label><input type="number" id="sCitaBoy" step="0.1"></div>
-    <div><label>Kanat Fazlası (+cm)</label><input type="number" id="sKanatPay" step="0.1"></div>
-    <div><label>Testere Payı (cm)</label><input type="number" id="sTestere" step="0.1"></div>
-    <div><label>2 Kanat Cam Düzeltme</label><input type="number" id="sCam2" step="0.1"></div>
-    <div><label>3 Kanat Cam Düzeltme</label><input type="number" id="sCam3" step="0.1"></div>
-    <div><label>4 Kanat Cam Düzeltme</label><input type="number" id="sCam4" step="0.1"></div>
-    <div><label>5-10 Kanat Cam Düzeltme</label><input type="number" id="sCam5" step="0.1"></div>
-  </div>
-  <hr style="border-color:var(--border);margin:14px 0;">
-  <strong>Renk Listesi</strong>
-  <div style="display:flex;gap:6px;margin-top:8px;">
-    <input type="text" id="newColorInput" placeholder="Yeni renk adı">
-    <button class="btn btn-primary" style="width:auto;" onclick="addColor()">+ Ekle</button>
-  </div>
-  <div id="colorsList" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
-</div>
-
-<div class="toast" id="toast"></div>
 
 <script>
-  let lang = 'tr', currentFilter = 'all';
-  let items = JSON.parse(localStorage.getItem('surme_items') || '[]');
-  let colors = JSON.parse(localStorage.getItem('surme_colors') || '["Antrasit Gri","Eloksal","Bronz","Beyaz","Siyah"]');
-  const defaultSettings = { ustAlt: 0, yan: 0, camBoy: 9.5, citaBoy: 8.5, kanatPay: 2.5, testere: 0.4, cam2: 1.5, cam3: 2.0, cam4: 2.5, cam5: 3.0 };
-  let settings = JSON.parse(localStorage.getItem('surme_settings') || JSON.stringify(defaultSettings));
+const STORAGE_ITEMS = 'surme_simple_v10_items';
+const STORAGE_IMGS  = 'surme_simple_v10_imgs';
+const STORAGE_LANG  = 'surme_simple_v10_lang';
 
-  function toast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg; t.style.display = 'block';
-    setTimeout(() => t.style.display = 'none', 2500);
-  }
+let state = {
+  lang: localStorage.getItem(STORAGE_LANG) || 'tr',
+  items: JSON.parse(localStorage.getItem(STORAGE_ITEMS) || '[]'),
+  imgs: JSON.parse(localStorage.getItem(STORAGE_IMGS) || '{}')
+};
 
-  function showTab(idx) {
-    document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === idx));
-    document.querySelectorAll('.section').forEach((s, i) => s.classList.toggle('active', i === idx));
-    if (idx === 1 || idx === 2 || idx === 3) calculateAll();
-  }
-
-  function toggleLang() {
-    lang = lang === 'tr' ? 'ar' : 'tr';
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    document.getElementById('langBtn').textContent = lang === 'tr' ? '🇸🇦 العربية' : '🇹🇷 Türkçe';
-    document.querySelectorAll('[data-tr]').forEach(el => el.textContent = el.getAttribute('data-' + lang));
-  }
-
-  function renderColors() {
-    document.getElementById('inRenk').innerHTML = colors.map(c => `<option value="${c}">${c}</option>`).join('');
-    document.getElementById('colorsList').innerHTML = colors.map((c, i) =>
-      `<span class="badge">${c} <b style="color:#ef4444;cursor:pointer;margin-left:4px;" onclick="removeColor(${i})">×</b></span>`
-    ).join('');
-  }
-
-  function addColor() {
-    const val = document.getElementById('newColorInput').value.trim();
-    if (val && !colors.includes(val)) {
-      colors.push(val);
-      localStorage.setItem('surme_colors', JSON.stringify(colors));
-      document.getElementById('newColorInput').value = '';
-      renderColors();
-      toast('Renk eklendi');
+const I18N = {
+  tr: {
+    langBtn: '🇸🇦 العربية',
+    imgModalBtn: '🖼️ Profil Resimleri',
+    printBtn: '🖨️ Yazdır / PDF',
+    clearBtn: '🗑️ Tümünü Temizle',
+    inputTitle: '1. Yeni Ölçü Ekle',
+    demoBtn: '📋 Örnek Ölçüler',
+    lblW: 'Genişlik / En (cm)',
+    lblH: 'Yükseklik / Boy (cm)',
+    lblK: 'Kanat / Cam Adedi',
+    lblUst: 'Üst Kasa',
+    lblAlt: 'Alt Kasa',
+    lblColor: 'Renk',
+    addBtn: '+ Listeye ve Tabloya Ekle',
+    itemsTitle: '2. Eklenen Ölçüler',
+    resultTitle: '3. Kesim ve Cam Tablosu',
+    waBtn: '📋 WhatsApp İçin Kopyala',
+    modalTitle: '🖼️ Profil Resimleri',
+    modalDesc: 'Her profil için resim seçin; otomatik kaydedilir ve kesim tablosunda görünür.',
+    modalDone: '✓ Tamam',
+    colProf: 'Profil Adı',
+    colOlcu: 'Ölçü',
+    colAdet: 'Adet',
+    colTop: 'Toplam',
+    pUst: 'Üst Kasa',
+    pAlt: 'Alt Kasa',
+    pYan: 'Yan Kasa',
+    pKanat: 'Kanat (+2mm)',
+    pCita: 'Çıta',
+    pCam: 'Tek Cam (En × Boy)',
+    emptyMsg: 'Henüz ölçü eklenmedi. Yukarıdan ölçü girin veya "Örnek Ölçüler" butonuna basın.',
+    sumCam: 'Toplam Cam:',
+    sumM2: 'Toplam Cam m²:',
+    sumAlu: 'Toplam Alüminyum:',
+    copied: '✅ Kesim ve cam listesi kopyalandı! WhatsApp\'a yapıştırabilirsiniz.',
+    confirmClear: 'Tüm ölçüler silinsin mi?',
+    kanatUnit: 'Kanat',
+    optsUst: {
+      '3 Ray': 'Üst Kasa - 3 Ray',
+      '5 Ray': 'Üst Kasa - 5 Ray'
+    },
+    optsAlt: {
+      'Eşikli - 3 Ray': 'Eşikli Alt Kasa - 3 Ray',
+      'Eşikli - 5 Ray': 'Eşikli Alt Kasa - 5 Ray',
+      'Eşiksiz - 3 Ray': 'Eşiksiz Alt Kasa - 3 Ray',
+      'Eşiksiz - 5 Ray': 'Eşiksiz Alt Kasa - 5 Ray'
+    }
+  },
+  ar: {
+    langBtn: '🇹🇷 Türkçe',
+    imgModalBtn: '🖼️ صور المقاطع',
+    printBtn: '🖨️ طباعة / PDF',
+    clearBtn: '🗑️ إفراغ الكل',
+    inputTitle: '1. إضافة قياس جديد',
+    demoBtn: '📋 قياسات تجريبية',
+    lblW: 'العرض الكلي (cm)',
+    lblH: 'الارتفاع الكلي (cm)',
+    lblK: 'عدد الدرفات / الزجاج',
+    lblUst: 'الحلق العلوي (Üst)',
+    lblAlt: 'الحلق السفلي (Alt)',
+    lblColor: 'اللون',
+    addBtn: '+ إضافة إلى القائمة والجدول',
+    itemsTitle: '2. القياسات المدخلة',
+    resultTitle: '3. جدول التفصيل والزجاج',
+    waBtn: '📋 نسخ لإرسال واتساب',
+    modalTitle: '🖼️ صور المقاطع (تُحفظ تلقائياً)',
+    modalDesc: 'اختر صورة كل مقطع لمرة واحدة؛ ستُحفظ وتظهر بجانب المقطع في الجدول والطباعة.',
+    modalDone: '✓ تم',
+    colProf: 'اسم المقطع (Profil)',
+    colOlcu: 'القياس (Ölçü)',
+    colAdet: 'العدد',
+    colTop: 'الإجمالي',
+    pUst: 'حلق علوي (Üst Kasa)',
+    pAlt: 'حلق سفلي (Alt Kasa)',
+    pYan: 'حلق جانبي (Yan Kasa)',
+    pKanat: 'درفة (Kanat +2mm)',
+    pCita: 'شيطة (Çıta)',
+    pCam: 'لوح زجاج (عرض × ارتفاع)',
+    emptyMsg: 'لا توجد قياسات مضافة بعد. أدخل القياس في الأعلى أو اضغط "قياسات تجريبية".',
+    sumCam: 'إجمالي ألواح الزجاج:',
+    sumM2: 'إجمالي مساحة الزجاج:',
+    sumAlu: 'إجمالي الألومنيوم:',
+    copied: '✅ تم نسخ جدول التفصيل والزجاج! يمكنك لصقه في واتساب مباشرة.',
+    confirmClear: 'هل تريد مسح جميع القياسات؟',
+    kanatUnit: 'درفات',
+    optsUst: {
+      '3 Ray': 'حلق علوي - 3 سكك (3 Ray)',
+      '5 Ray': 'حلق علوي - 5 سكك (5 Ray)'
+    },
+    optsAlt: {
+      'Eşikli - 3 Ray': 'حلق سفلي بعتبة - 3 سكك (Eşikli 3 Ray)',
+      'Eşikli - 5 Ray': 'حلق سفلي بعتبة - 5 سكك (Eşikli 5 Ray)',
+      'Eşiksiz - 3 Ray': 'حلق سفلي بدون عتبة - 3 سكك (Eşiksiz 3 Ray)',
+      'Eşiksiz - 5 Ray': 'حلق سفلي بدون عتبة - 5 سكك (Eşiksiz 5 Ray)'
     }
   }
+};
 
-  function removeColor(i) {
-    if (colors.length > 1) { colors.splice(i, 1); localStorage.setItem('surme_colors', JSON.stringify(colors)); renderColors(); }
+const PROFILE_SLOTS = [
+  { key: 'ust_3', label: 'Üst Kasa - 3 Ray (علوي 3 سكك)' },
+  { key: 'ust_5', label: 'Üst Kasa - 5 Ray (علوي 5 سكك)' },
+  { key: 'alt_esikli_3', label: 'Eşikli Alt Kasa - 3 Ray (سفلي بعتبة 3)' },
+  { key: 'alt_esikli_5', label: 'Eşikli Alt Kasa - 5 Ray (سفلي بعتبة 5)' },
+  { key: 'alt_esiksiz_3', label: 'Eşiksiz Alt Kasa - 3 Ray (سفلي بدون عتبة 3)' },
+  { key: 'alt_esiksiz_5', label: 'Eşiksiz Alt Kasa - 5 Ray (سفلي بدون عتبة 5)' },
+  { key: 'yan', label: 'Yan Kasa (حلق جانبي)' },
+  { key: 'kanat', label: 'Kanat (درفة)' },
+  { key: 'cita', label: 'Çıta (شيطة)' }
+];
+
+function saveState() {
+  localStorage.setItem(STORAGE_ITEMS, JSON.stringify(state.items));
+  localStorage.setItem(STORAGE_LANG, state.lang);
+}
+
+function toggleLang() {
+  state.lang = state.lang === 'tr' ? 'ar' : 'tr';
+  saveState();
+  applyLang();
+  renderAll();
+}
+
+function applyLang() {
+  const t = I18N[state.lang];
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('langBtn').textContent = t.langBtn;
+  document.getElementById('imgModalBtn').textContent = t.imgModalBtn;
+  document.getElementById('printBtnTop').textContent = t.printBtn;
+  document.getElementById('printBtnBot').textContent = t.printBtn;
+  document.getElementById('clearBtnTop').textContent = t.clearBtn;
+  document.getElementById('clearBtnBot').textContent = t.clearBtn;
+  document.getElementById('lblInputTitle').textContent = t.inputTitle;
+  document.getElementById('demoBtn').textContent = t.demoBtn;
+  document.getElementById('lblW').textContent = t.lblW;
+  document.getElementById('lblH').textContent = t.lblH;
+  document.getElementById('lblK').textContent = t.lblK;
+  document.getElementById('lblUst').textContent = t.lblUst;
+  document.getElementById('lblAlt').textContent = t.lblAlt;
+  document.getElementById('lblColor').textContent = t.lblColor;
+  document.getElementById('addBtn').textContent = t.addBtn;
+  document.getElementById('lblItemsTitle').textContent = t.itemsTitle;
+  document.getElementById('lblResultTitle').textContent = t.resultTitle;
+  document.getElementById('waBtn').textContent = t.waBtn;
+  document.getElementById('lblModalTitle').textContent = t.modalTitle;
+  document.getElementById('lblModalDesc').textContent = t.modalDesc;
+  document.getElementById('btnModalDone').textContent = t.modalDone;
+
+  // Update Select Options
+  const selUst = document.getElementById('inUst');
+  const curUst = selUst.value;
+  selUst.innerHTML = Object.keys(t.optsUst).map(k => `<option value="${k}">${t.optsUst[k]}</option>`).join('');
+  selUst.value = curUst || '3 Ray';
+
+  const selAlt = document.getElementById('inAlt');
+  const curAlt = selAlt.value;
+  selAlt.innerHTML = Object.keys(t.optsAlt).map(k => `<option value="${k}">${t.optsAlt[k]}</option>`).join('');
+  selAlt.value = curAlt || 'Eşikli - 3 Ray';
+
+  const selK = document.getElementById('inK');
+  const curK = selK.value;
+  selK.innerHTML = [2,3,4,6].map(n => `<option value="${n}">${n} ${t.kanatUnit}</option>`).join('');
+  selK.value = curK || '4';
+}
+
+function calcItem(it) {
+  // User's exact verified formulas:
+  // 2 Kanat: (W - 4) / 2
+  // 3 Kanat: W / 3
+  // 4 Kanat: W / 4
+  // 6 Kanat: (W + 4) / 6
+  let adj = 0;
+  if (it.k === 2) adj = -4.0;
+  else if (it.k === 6) adj = 4.0;
+
+  const camW = (it.w + adj) / it.k;
+  const camH = it.h - 16.0;
+  const kanatW = camW + 0.2; // +2mm clearance for glass seating
+  const kasaW = it.w - 11.0;
+  const kasaH = it.h - 3.0;
+  const citaH = it.h - 19.0;
+  const glassM2 = (camW * camH * it.k) / 10000;
+
+  return { camW, camH, kanatW, kasaW, kasaH, citaH, glassM2 };
+}
+
+function addItem() {
+  const w = parseFloat(document.getElementById('inW').value);
+  const h = parseFloat(document.getElementById('inH').value);
+  const k = parseInt(document.getElementById('inK').value, 10);
+  const ust = document.getElementById('inUst').value;
+  const alt = document.getElementById('inAlt').value;
+  const color = document.getElementById('inColor').value;
+
+  if (!w || !h || w <= 20 || h <= 20) {
+    alert(state.lang === 'ar' ? 'يرجى إدخال العرض والارتفاع بشكل صحيح' : 'Lütfen geçerli genişlik ve yükseklik girin');
+    return;
   }
 
-  function loadSettingsUI() {
-    ['ustAlt','yan','camBoy','citaBoy','kanatPay','testere','cam2','cam3','cam4','cam5'].forEach(k => {
-      const id = 's' + k.charAt(0).toUpperCase() + k.slice(1);
-      if(document.getElementById(id)) document.getElementById(id).value = settings[k];
-    });
+  state.items.push({ w, h, k, ust, alt, color });
+  saveState();
+  document.getElementById('inW').value = '';
+  document.getElementById('inH').value = '';
+  renderAll();
+}
+
+function removeItem(idx) {
+  state.items.splice(idx, 1);
+  saveState();
+  renderAll();
+}
+
+function clearAll() {
+  if (state.items.length === 0) return;
+  if (!confirm(I18N[state.lang].confirmClear)) return;
+  state.items = [];
+  saveState();
+  renderAll();
+}
+
+function loadDemo() {
+  state.items = [
+    { w: 344, h: 200, k: 4, ust: '3 Ray', alt: 'Eşikli - 3 Ray', color: 'RAL 7016 Antrasit (أنثراسيت)' },
+    { w: 259, h: 200, k: 3, ust: '3 Ray', alt: 'Eşiksiz - 3 Ray', color: 'Eloksal (فضي)' },
+    { w: 100, h: 150, k: 2, ust: '5 Ray', alt: 'Eşiksiz - 5 Ray', color: 'RAL 9005 Siyah (أسود)' }
+  ];
+  saveState();
+  renderAll();
+}
+
+function getSlotKey(type, val) {
+  if (type === 'ust') return val === '5 Ray' ? 'ust_5' : 'ust_3';
+  if (type === 'alt') {
+    if (val === 'Eşikli - 3 Ray') return 'alt_esikli_3';
+    if (val === 'Eşikli - 5 Ray') return 'alt_esikli_5';
+    if (val === 'Eşiksiz - 3 Ray') return 'alt_esiksiz_3';
+    if (val === 'Eşiksiz - 5 Ray') return 'alt_esiksiz_5';
+  }
+  return type;
+}
+
+function profCellHtml(slotKey, text) {
+  const src = state.imgs[slotKey];
+  if (src) {
+    return `<div class="prof-cell"><img src="${src}" class="prof-thumb"><span>${text}</span></div>`;
+  }
+  return `<span>${text}</span>`;
+}
+
+function renderAll() {
+  const t = I18N[state.lang];
+  const itemsCard = document.getElementById('itemsCard');
+  const itemsList = document.getElementById('itemsList');
+  const resultsArea = document.getElementById('resultsArea');
+  const summaryBox = document.getElementById('summaryBox');
+
+  if (state.items.length === 0) {
+    itemsCard.style.display = 'none';
+    resultsArea.innerHTML = `<p style="text-align:center;color:var(--muted);padding:16px 0;">${t.emptyMsg}</p>`;
+    summaryBox.style.display = 'none';
+    return;
   }
 
-  function saveSettings() {
-    settings = {
-      ustAlt: parseFloat(document.getElementById('sUstAlt').value) || 0,
-      yan: parseFloat(document.getElementById('sYan').value) || 0,
-      camBoy: parseFloat(document.getElementById('sCamBoy').value) || 0,
-      citaBoy: parseFloat(document.getElementById('sCitaBoy').value) || 0,
-      kanatPay: parseFloat(document.getElementById('sKanatPay').value) || 0,
-      testere: parseFloat(document.getElementById('sTestere').value) || 0,
-      cam2: parseFloat(document.getElementById('sCam2').value) || 0,
-      cam3: parseFloat(document.getElementById('sCam3').value) || 0,
-      cam4: parseFloat(document.getElementById('sCam4').value) || 0,
-      cam5: parseFloat(document.getElementById('sCam5').value) || 0,
+  itemsCard.style.display = 'block';
+  document.getElementById('itemsCount').textContent = state.items.length;
+
+  itemsList.innerHTML = state.items.map((it, idx) => `
+    <div class="item-chip">
+      <div>
+        <strong>#${idx + 1}</strong> | <b>${it.w} × ${it.h} cm</b> | ${it.k} ${t.kanatUnit} | ${it.ust} | ${it.alt} | <span style="color:var(--muted)">${it.color}</span>
+      </div>
+      <button class="del-btn" onclick="removeItem(${idx})">✕</button>
+    </div>
+  `).join('');
+
+  let totalGlassPcs = 0;
+  let totalM2 = 0;
+  let totalAluCm = 0;
+
+  resultsArea.innerHTML = state.items.map((it, idx) => {
+    const c = calcItem(it);
+    const ustName = t.optsUst[it.ust] || `${t.pUst} (${it.ust})`;
+    const altName = t.optsAlt[it.alt] || `${t.pAlt} (${it.alt})`;
+
+    const ustTot = c.kasaW * 1;
+    const altTot = c.kasaW * 1;
+    const yanTot = c.kasaH * 2;
+    const kanatAdet = it.k * 2;
+    const kanatTot = c.kanatW * kanatAdet;
+    const citaAdet = it.k * 2;
+    const citaTot = c.citaH * citaAdet;
+
+    totalGlassPcs += it.k;
+    totalM2 += c.glassM2;
+    totalAluCm += (ustTot + altTot + yanTot + kanatTot + citaTot);
+
+    return `
+      <div class="item-block">
+        <div class="item-block-head">
+          <span>#${idx + 1} — ${it.w} × ${it.h} cm (${it.k} ${t.kanatUnit})</span>
+          <span>${it.color}</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>${t.colProf}</th>
+              <th>${t.colOlcu}</th>
+              <th>${t.colAdet}</th>
+              <th>${t.colTop}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>${profCellHtml(getSlotKey('ust', it.ust), ustName)}</td>
+              <td><b>${c.kasaW.toFixed(1)} cm</b></td>
+              <td>1</td>
+              <td>${ustTot.toFixed(1)} cm</td>
+            </tr>
+            <tr>
+              <td>${profCellHtml(getSlotKey('alt', it.alt), altName)}</td>
+              <td><b>${c.kasaW.toFixed(1)} cm</b></td>
+              <td>1</td>
+              <td>${altTot.toFixed(1)} cm</td>
+            </tr>
+            <tr>
+              <td>${profCellHtml('yan', t.pYan)}</td>
+              <td><b>${c.kasaH.toFixed(1)} cm</b></td>
+              <td>2</td>
+              <td>${yanTot.toFixed(1)} cm</td>
+            </tr>
+            <tr>
+              <td>${profCellHtml('kanat', t.pKanat)}</td>
+              <td><b>${c.kanatW.toFixed(1)} cm</b></td>
+              <td>${kanatAdet}</td>
+              <td>${kanatTot.toFixed(1)} cm</td>
+            </tr>
+            <tr>
+              <td>${profCellHtml('cita', t.pCita)}</td>
+              <td><b>${c.citaH.toFixed(1)} cm</b></td>
+              <td>${citaAdet}</td>
+              <td>${citaTot.toFixed(1)} cm</td>
+            </tr>
+            <tr class="cam-row">
+              <td>🪟 ${t.pCam}</td>
+              <td><b>${c.camW.toFixed(1)} × ${c.camH.toFixed(1)} cm</b></td>
+              <td>${it.k}</td>
+              <td><b>${c.glassM2.toFixed(2)} m²</b></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+  }).join('');
+
+  summaryBox.style.display = 'flex';
+  summaryBox.innerHTML = `
+    <span>${t.sumCam} ${totalGlassPcs}</span>
+    <span>${t.sumM2} ${totalM2.toFixed(2)} m²</span>
+    <span>${t.sumAlu} ${(totalAluCm / 100).toFixed(2)} m</span>
+  `;
+}
+
+function copyWhatsApp() {
+  if (state.items.length === 0) return;
+  const t = I18N[state.lang];
+  let lines = [`*🪟 Sürme Tek Cam Kesim Listesi*`];
+  state.items.forEach((it, idx) => {
+    const c = calcItem(it);
+    lines.push(`\n*#${idx + 1} (${it.w}×${it.h} cm | ${it.k} ${t.kanatUnit} | ${it.color})*`);
+    lines.push(`• ${t.optsUst[it.ust]}: ${c.kasaW.toFixed(1)} cm (1)`);
+    lines.push(`• ${t.optsAlt[it.alt]}: ${c.kasaW.toFixed(1)} cm (1)`);
+    lines.push(`• ${t.pYan}: ${c.kasaH.toFixed(1)} cm (2)`);
+    lines.push(`• ${t.pKanat}: ${c.kanatW.toFixed(1)} cm (${it.k * 2})`);
+    lines.push(`• ${t.pCita}: ${c.citaH.toFixed(1)} cm (${it.k * 2})`);
+    lines.push(`• *${t.pCam}: ${c.camW.toFixed(1)} × ${c.camH.toFixed(1)} cm (${it.k} adet = ${c.glassM2.toFixed(2)} m²)*`);
+  });
+  navigator.clipboard.writeText(lines.join('\n')).then(() => alert(t.copied));
+}
+
+function openImgModal() {
+  renderImgSlots();
+  document.getElementById('imgModal').classList.add('open');
+}
+
+function closeImgModal() {
+  document.getElementById('imgModal').classList.remove('open');
+  renderAll();
+}
+
+function renderImgSlots() {
+  const grid = document.getElementById('imgGrid');
+  grid.innerHTML = PROFILE_SLOTS.map(s => {
+    const src = state.imgs[s.key] || '';
+    return `
+      <div class="img-slot">
+        <div class="img-slot-head">${s.label}</div>
+        <div class="img-preview-row">
+          ${src ? `<img src="${src}">` : `<div style="width:48px;height:48px;border:1px dashed #94a3b8;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:0.75rem;">Yok</div>`}
+          <input type="file" accept="image/*" style="font-size:0.75rem;padding:4px;flex:1;" onchange="uploadSlotImg(event, '${s.key}')">
+          ${src ? `<button class="del-btn" onclick="delSlotImg('${s.key}')">✕</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function uploadSlotImg(e, key) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const max = 120;
+      let w = img.width, h = img.height;
+      if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+      else if (h >= w && h > max) { w = Math.round(w * max / h); h = max; }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      state.imgs[key] = canvas.toDataURL('image/png');
+      localStorage.setItem(STORAGE_IMGS, JSON.stringify(state.imgs));
+      renderImgSlots();
     };
-    localStorage.setItem('surme_settings', JSON.stringify(settings));
-    calculateAll(); toast('Ayarlar kaydedildi ✅');
-  }
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
 
-  function resetSettings() {
-    settings = { ...defaultSettings };
-    localStorage.setItem('surme_settings', JSON.stringify(settings));
-    loadSettingsUI(); calculateAll(); toast('Varsayılan ayarlar yüklendi');
-  }
+function delSlotImg(key) {
+  delete state.imgs[key];
+  localStorage.setItem(STORAGE_IMGS, JSON.stringify(state.imgs));
+  renderImgSlots();
+}
 
-  function addItem() {
-    const en = parseFloat(document.getElementById('inEn').value);
-    const boy = parseFloat(document.getElementById('inBoy').value);
-    const kanat = parseInt(document.getElementById('inKanat').value);
-    const kasa = document.getElementById('inKasa').value;
-    const ray = document.getElementById('inRay').value;
-    const renk = document.getElementById('inRenk').value;
-    if (!en || !boy) return toast('Lütfen En ve Boy giriniz!');
-    items.push({ en, boy, kanat, kasa, ray, renk });
-    localStorage.setItem('surme_items', JSON.stringify(items));
-    renderItems(); toast('Eklendi ✅');
-  }
-
-  function loadSamples() {
-    items.push({ en: 344, boy: 200, kanat: 4, kasa: 'Eşikli', ray: '5 Ray', renk: colors[0] });
-    localStorage.setItem('surme_items', JSON.stringify(items));
-    renderItems(); toast('Örnek ölçü eklendi');
-  }
-
-  function removeItem(i) { items.splice(i, 1); localStorage.setItem('surme_items', JSON.stringify(items)); renderItems(); }
-
-  function clearAll() {
-    if (confirm('Tüm listeyi temizlemek istediğinize emin misiniz?')) {
-      items = []; localStorage.setItem('surme_items', JSON.stringify(items)); renderItems(); calculateAll(); toast('Temizlendi');
-    }
-  }
-
-  function renderItems() {
-    document.getElementById('countBadge').textContent = items.length;
-    document.getElementById('itemsBody').innerHTML = items.map((it, i) => `
-      <tr><td>${i + 1}</td><td>${it.en}</td><td>${it.boy}</td><td>${it.kanat}</td><td>${it.ray}/${it.kasa}</td><td>${it.renk}</td>
-      <td><button class="btn btn-clear" style="padding:4px 8px;" onclick="removeItem(${i})">×</button></td></tr>`).join('');
-  }
-
-  function setFilter(f, btn) {
-    currentFilter = f;
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active'); calculateAll();
-  }
-
-  function calculateAll() {
-    let cuts = [], profilePieces = {};
-    items.forEach((it, idx) => {
-      const poz = `P${idx + 1}`;
-      const ustAltLen = +(it.en - settings.ustAlt).toFixed(1);
-      const yanLen = +(it.boy - settings.yan).toFixed(1);
-      const camBoyLen = +(it.boy - settings.camBoy).toFixed(1);
-      const citaBoyLen = +(it.boy - settings.citaBoy).toFixed(1);
-      const adj = it.kanat === 2 ? settings.cam2 : it.kanat === 3 ? settings.cam3 : it.kanat === 4 ? settings.cam4 : settings.cam5;
-      const camEnLen = +(((it.en - adj) / it.kanat) + settings.kanatPay).toFixed(1);
-
-      cuts.push({ poz, type: 'kasa', name: `Üst Kasa (${it.ray})`, renk: it.renk, size: `${ustAltLen}`, qty: 1 });
-      cuts.push({ poz, type: 'kasa', name: `Alt Kasa (${it.kasa})`, renk: it.renk, size: `${ustAltLen}`, qty: 1 });
-      cuts.push({ poz, type: 'kasa', name: 'Yan Kasa', renk: it.renk, size: `${yanLen}`, qty: 2 });
-      cuts.push({ poz, type: 'kanat', name: 'Kanat Baza', renk: it.renk, size: `${camEnLen}`, qty: it.kanat * 2 });
-      cuts.push({ poz, type: 'kanat', name: 'Kanat Dikme', renk: it.renk, size: `${citaBoyLen}`, qty: it.kanat * 2 });
-      cuts.push({ poz, type: 'cam', name: 'Temperli Cam', renk: 'Cam', size: `${camEnLen} x ${camBoyLen}`, qty: it.kanat });
-
-      const addP = (pName, len, q) => {
-        const key = `${pName}|${it.renk}`;
-        if (!profilePieces[key]) profilePieces[key] = [];
-        for (let k = 0; k < q; k++) profilePieces[key].push(len);
-      };
-      addP(`Üst Kasa (${it.ray})`, ustAltLen, 1); addP(`Alt Kasa (${it.kasa})`, ustAltLen, 1);
-      addP('Yan Kasa', yanLen, 2); addP('Kanat Baza', camEnLen, it.kanat * 2); addP('Kanat Dikme', citaBoyLen, it.kanat * 2);
-    });
-
-    const filtered = currentFilter === 'all' ? cuts : cuts.filter(c => c.type === currentFilter);
-    document.getElementById('cutListBody').innerHTML = filtered.map(c => `
-      <tr><td>${c.poz}</td><td>${c.name}</td><td>${c.renk}</td><td><b>${c.size}</b></td><td>${c.qty}</td></tr>`).join('');
-
-    const stock = 600; let optHTML = '', sumHTML = '';
-    for (const [key, lens] of Object.entries(profilePieces)) {
-      const [pName, renk] = key.split('|');
-      const sorted = [...lens].sort((a, b) => b - a);
-      let bars = [];
-      sorted.forEach(l => {
-        let placed = false;
-        for (let b of bars) {
-          if (b.reduce((s, x) => s + x + settings.testere, 0) + l <= stock) { b.push(l); placed = true; break; }
-        }
-        if (!placed) bars.push([l]);
-      });
-      const netM = (lens.reduce((s, x) => s + x, 0) / 100).toFixed(2);
-      sumHTML += `<tr><td>${pName}</td><td>${renk}</td><td>${netM} m</td><td><b>${bars.length} Boy</b></td></tr>`;
-      optHTML += `<div style="margin-bottom:10px;"><b>${pName} (${renk}) - ${bars.length} Boy:</b>`;
-      bars.forEach(b => {
-        const waste = +(stock - b.reduce((s, x) => s + x, 0)).toFixed(1);
-        const pcs = b.map(x => `<div class="bar-piece" style="width:${(x/stock)*100}%">${x}</div>`).join('');
-        optHTML += `<div class="bar-visual">${pcs}<div class="bar-waste">Fire: ${waste}</div></div>`;
-      });
-      optHTML += `</div>`;
-    }
-    document.getElementById('optContainer').innerHTML = optHTML || '<p style="color:#94a3b8;">Ölçü ekleyin...</p>';
-    document.getElementById('summaryBody').innerHTML = sumHTML;
-  }
-
-  // دالة المشاركة الرسمية للأندرويد وواتساب
-  async function shareWhatsApp() {
-    if (!items.length) return toast('Liste boş!');
-    calculateAll();
-    let txt = `*🪟 Sürme Tek Cam Pro v11 - Kesim Listesi*\n\n`;
-    document.querySelectorAll('#cutListBody tr').forEach(tr => {
-      const tds = tr.querySelectorAll('td');
-      txt += `• [${tds[0].textContent}] ${tds[1].textContent} (${tds[2].textContent}): *${tds[3].textContent} cm* x ${tds[4].textContent} Adet\n`;
-    });
-    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share) {
-      await window.Capacitor.Plugins.Share.share({ title: 'Kesim Listesi', text: txt, dialogTitle: 'Paylaş' });
-    } else if (navigator.share) {
-      navigator.share({ title: 'Kesim Listesi', text: txt });
-    } else {
-      window.open('https://wa.me' + encodeURIComponent(txt), '_blank');
-    }
-  }
-
-  // دالة حفظ ومشاركة ملف PDF للأندرويد
-  async function exportPDF() {
-    if (!items.length) return toast('Önce ölçü ekleyin!');
-    showTab(1);
-    toast('PDF hazırlanıyor...');
-    const el = document.getElementById('printArea');
-    const fileName = 'Surme_Kesim_Listesi.pdf';
-    const opt = { margin: 10, filename: fileName, html2canvas: { scale: 2, backgroundColor: '#1e293b' }, jsPDF: { unit: 'mm', format: 'a4' } };
-
-    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem && window.Capacitor.Plugins.Share) {
-      try {
-        const pdfBase64 = await html2pdf().set(opt).from(el).outputPdf('datauristring');
-        const base64Data = pdfBase64.split(',')[1];
-        const saved = await window.Capacitor.Plugins.Filesystem.writeFile({ path: fileName, data: base64Data, directory: 'CACHE' });
-        await window.Capacitor.Plugins.Share.share({ title: fileName, url: saved.uri, dialogTitle: 'PDF Kaydet / Paylaş' });
-      } catch (e) { toast('Hata: ' + e.message); }
-    } else {
-      html2pdf().set(opt).from(el).save();
-    }
-  }
-
-  renderColors(); loadSettingsUI(); renderItems(); calculateAll();
+// Init
+if (state.items.length === 0) {
+  loadDemo();
+} else {
+  applyLang();
+  renderAll();
+}
+applyLang();
+renderAll();
 </script>
 </body>
 </html>
