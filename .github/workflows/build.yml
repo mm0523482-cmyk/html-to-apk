@@ -40,7 +40,7 @@ jobs:
           npx cap init "${{ github.event.inputs.app_name }}" "${{ github.event.inputs.package_id }}" --web-dir www
           npx cap add android
 
-      - name: Inject Native Print, Share & Download Bridge
+      - name: Inject Native Print, Share & WhatsApp Bridge
         run: |
           MAIN_ACT=$(find /tmp/app_build/android/app/src/main/java -name "MainActivity.java")
           PKG_NAME=$(grep "package " "$MAIN_ACT" | awk '{print $2}' | tr -d ';')
@@ -49,17 +49,24 @@ jobs:
           package $PKG_NAME;
 
           import android.content.Context;
+          import android.content.Intent;
+          import android.net.Uri;
           import android.os.Bundle;
           import android.print.PrintAttributes;
           import android.print.PrintDocumentAdapter;
           import android.print.PrintManager;
           import android.webkit.JavascriptInterface;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebView;
           import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.BridgeWebViewClient;
 
           public class MainActivity extends BridgeActivity {
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+                  
+                  // 1. جسر الطباعة وفتح الروابط الخارجية (واتساب وغيره)
                   this.bridge.getWebView().addJavascriptInterface(new Object() {
                       @JavascriptInterface
                       public void print() {
@@ -69,19 +76,63 @@ jobs:
                               printManager.print("PrintJob", printAdapter, new PrintAttributes.Builder().build());
                           });
                       }
-                  }, "AndroidPrint");
+
+                      @JavascriptInterface
+                      public void openExternal(String url) {
+                          runOnUiThread(() -> {
+                              try {
+                                  Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                                  startActivity(intent);
+                              } catch (Exception e) {
+                                  e.printStackTrace();
+                              }
+                          });
+                      }
+                  }, "AndroidNative");
+
+                  // 2. اعتراض روابط واتساب المباشرة داخل الصفحة
+                  this.bridge.setWebViewClient(new BridgeWebViewClient(this.bridge) {
+                      @Override
+                      public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                          String url = request.getUrl().toString();
+                          if (url.startsWith("whatsapp:") || url.contains("wa.me") || url.contains("whatsapp.com") || url.startsWith("tel:") || url.startsWith("mailto:")) {
+                              try {
+                                  Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                                  startActivity(intent);
+                                  return true;
+                              } catch (Exception e) {
+                                  return true;
+                              }
+                          }
+                          return super.shouldOverrideUrlLoading(view, request);
+                      }
+                  });
               }
           }
           EOF
 
           cat <<'EOF' > /tmp/app_build/www/native-bridge.js
           document.addEventListener("DOMContentLoaded", function() {
+            // تفعيل الطباعة وحفظ PDF
             window.print = function() {
-              if (window.AndroidPrint) {
-                window.AndroidPrint.print();
+              if (window.AndroidNative) {
+                window.AndroidNative.print();
               }
             };
 
+            // اعتراض window.open لفتح واتساب والروابط الخارجية
+            const origOpen = window.open;
+            window.open = function(url, target, features) {
+              if (url && (url.startsWith("http") || url.startsWith("whatsapp:"))) {
+                if (window.AndroidNative) {
+                  window.AndroidNative.openExternal(url);
+                  return null;
+                }
+              }
+              return origOpen.apply(this, arguments);
+            };
+
+            // تفعيل المشاركة عبر قائمة أندرويد
             navigator.share = async function(data) {
               try {
                 const { Share } = Capacitor.Plugins;
@@ -96,6 +147,7 @@ jobs:
               }
             };
 
+            // تفعيل تحميل الملفات (PDF / صور / نصوص)
             document.addEventListener('click', async function(e) {
               const link = e.target.closest('a[download], a[href^="data:"], a[href^="blob:"]');
               if (!link) return;
@@ -131,7 +183,7 @@ jobs:
           sed -i 's/<\/head>/<script src="native-bridge.js"><\/script><\/head>/i' /tmp/app_build/www/index.html
           cd /tmp/app_build && npx cap sync android
 
-      - name: Enable Permissions & FileProvider in AndroidManifest
+      - name: Enable Permissions in AndroidManifest
         run: |
           MANIFEST="/tmp/app_build/android/app/src/main/AndroidManifest.xml"
           sed -i 's/<application/<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" \/>\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" \/>\n    <application/' $MANIFEST
