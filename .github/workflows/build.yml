@@ -1,12 +1,14 @@
-import gradio as gr, time, requests, re, os, html as html_lib
+import gradio as gr, time, requests, re, html as html_lib
 from github import Github
+
+def clean_tr(text):
+    tr_map = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
+    return text.translate(tr_map)
 
 def auto_package_id(app_name):
     if not app_name or not app_name.strip():
         return "com.cambalkon.myapp"
-    tr_map = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
-    clean = app_name.translate(tr_map).lower()
-    clean = re.sub(r'[^a-z0-9]', '', clean)
+    clean = re.sub(r'[^a-z0-9]', '', clean_tr(app_name).lower())
     if not clean or clean[0].isdigit():
         clean = "app" + clean
     return f"com.cambalkon.{clean}"
@@ -29,24 +31,25 @@ def build_apk(tok, html_f, icon_img, name, pkg):
         active_tok = tok.strip()
         g = Github(active_tok)
         repo = g.get_repo("mm0523482-cmyk/html-to-apk")
+        safe_app_name = re.sub(r'[^a-zA-Z0-9 _-]', '', clean_tr(name)).strip() or "My App"
         
         html_bytes = open(html_f.name, "rb").read()
         try:
             old = repo.get_contents("index.html")
-            repo.update_file("index.html", f"Update {name}", html_bytes, old.sha)
+            repo.update_file("index.html", f"Update {safe_app_name}", html_bytes, old.sha)
         except:
-            repo.create_file("index.html", f"Create {name}", html_bytes)
+            repo.create_file("index.html", f"Create {safe_app_name}", html_bytes)
             
         if icon_img is not None:
             icon_bytes = open(icon_img, "rb").read()
             try:
                 old_i = repo.get_contents("icon.png")
-                repo.update_file("icon.png", f"Icon {name}", icon_bytes, old_i.sha)
+                repo.update_file("icon.png", f"Icon {safe_app_name}", icon_bytes, old_i.sha)
             except:
-                repo.create_file("icon.png", f"Icon {name}", icon_bytes)
+                repo.create_file("icon.png", f"Icon {safe_app_name}", icon_bytes)
                 
         wf = repo.get_workflows()[0]
-        wf.create_dispatch("main", {"app_name": name, "package_id": pkg})
+        wf.create_dispatch("main", {"app_name": safe_app_name, "package_id": pkg})
         
         time.sleep(12)
         for _ in range(35):
@@ -55,10 +58,9 @@ def build_apk(tok, html_f, icon_img, name, pkg):
                 if run.conclusion == "success":
                     art = run.get_artifacts()[0]
                     z = requests.get(art.archive_download_url, headers={"Authorization": f"token {active_tok}"}).content
-                    safe_name = re.sub(r'[^a-zA-Z0-9_-]', '_', name.translate(str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")))
-                    out = f"{safe_name}_APK.zip"
+                    out = f"{safe_app_name.replace(' ', '_')}_APK.zip"
                     open(out, "wb").write(z)
-                    return f"✅ تم بناء ({name}) بنجاح! حمّل الملف المضغوط بالأسفل.", out
+                    return f"✅ تم بناء ({safe_app_name}) بنجاح! حمّل الملف بالأسفل.", out
                 return f"❌ فشل البناء: {run.conclusion}", None
             time.sleep(10)
         return "⏳ استغرق البناء وقتاً طويلاً، راجع تبويب Actions في مستودعك.", None
@@ -67,7 +69,6 @@ def build_apk(tok, html_f, icon_img, name, pkg):
 
 with gr.Blocks(theme=gr.themes.Soft(), title="HTML to APK Studio") as demo:
     gr.Markdown("## 📱 استوديو تحويل HTML إلى APK الاحترافي")
-    
     with gr.Row():
         with gr.Column(scale=1):
             tok_in = gr.Textbox(label="🔑 رمز GitHub Token (ghp_...)", type="password")
@@ -78,7 +79,6 @@ with gr.Blocks(theme=gr.themes.Soft(), title="HTML to APK Studio") as demo:
             btn = gr.Button("بناء وتحويل إلى APK 🚀", variant="primary")
             status_out = gr.Textbox(label="حالة البناء")
             apk_out = gr.File(label="📥 تحميل التطبيق (APK ZIP)")
-            
         with gr.Column(scale=1):
             gr.Markdown("### 📲 معاينة حية لشاشة التطبيق")
             preview_out = gr.HTML(value="<div style='text-align:center;padding:40px;color:#888;border:1px dashed #444;border-radius:12px;'>ارفع ملف HTML لرؤية معاينة حية لتطبيقك هنا</div>")
