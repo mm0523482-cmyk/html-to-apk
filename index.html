@@ -22,17 +22,12 @@
   .file-box { border: 2px dashed var(--border); border-radius: 12px; padding: 14px; text-align: center; background: #0f172a; cursor: pointer; margin-top: 6px; position: relative; }
   .file-box input[type="file"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
   .file-name { font-size: 12px; color: var(--accent); margin-top: 6px; font-weight: bold; }
-  
-  /* معاينة الأيقونة والملف */
   .preview-icon { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; border: 2px solid var(--primary); margin: 10px auto 0; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
   .preview-frame { width: 100%; height: 220px; border: 1px solid var(--border); border-radius: 10px; background: white; margin-top: 10px; display: none; }
-
-  /* شريط التقدم والعداد */
   .progress-wrap { display: none; margin-top: 14px; background: #0f172a; padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
   .progress-bar-bg { width: 100%; height: 12px; background: #1e293b; border-radius: 10px; overflow: hidden; margin-top: 8px; }
   .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #3b82f6, #10b981); transition: width 0.5s; }
   .timer-text { font-size: 13px; color: #38bdf8; font-weight: bold; display: flex; justify-content: space-between; }
-
   .btn { border: none; padding: 13px; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 15px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; color: white; margin-top: 14px; }
   .btn-save { background: #475569; padding: 7px 12px; font-size: 12px; width: auto; margin-top: 0; }
   .btn-build { background: linear-gradient(90deg, #2563eb, #3b82f6); }
@@ -135,7 +130,6 @@
     log('💾 تم حفظ إعدادات المستودع والمفتاح بنجاح.');
   }
 
-  // معاينة حية لملف HTML/STN قبل التحويل
   function previewHtmlFile() {
     const file = document.getElementById('htmlFile').files[0];
     if (!file) return;
@@ -149,7 +143,6 @@
     reader.readAsText(file);
   }
 
-  // معاينة حية لصورة الأيقونة قبل التحويل
   function previewIconFile() {
     const file = document.getElementById('iconFile').files[0];
     if (!file) return;
@@ -192,33 +185,49 @@
     });
   }
 
-  async function uploadToGitHub(user, repo, token, path, base64Content, message) {
-    const apiUrl = `https://github.com{user}/${repo}/contents/${path}`;
+  // دالة اتصال موحدة تدعم أندرويد (CapacitorHttp) والمتصفح لتجاوز أي حظر اتصال
+  async function smartRequest(url, method, token, bodyObj = null) {
     const headers = {
-      'Authorization': `Bearer ${token}`,
+      'Authorization': 'Bearer ' + token,
       'Accept': 'application/vnd.github+json',
       'Content-Type': 'application/json'
     };
 
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp) {
+      const options = { url, headers };
+      if (bodyObj) options.data = bodyObj;
+      let res;
+      if (method === 'GET') res = await window.Capacitor.Plugins.CapacitorHttp.get(options);
+      else if (method === 'PUT') res = await window.Capacitor.Plugins.CapacitorHttp.put(options);
+      else if (method === 'POST') res = await window.Capacitor.Plugins.CapacitorHttp.post(options);
+      return { ok: res.status >= 200 && res.status < 300, status: res.status, data: res.data };
+    } else {
+      const fetchOpts = { method, headers };
+      if (bodyObj) fetchOpts.body = JSON.stringify(bodyObj);
+      const res = await fetch(url, fetchOpts);
+      let data = {};
+      try { data = await res.json(); } catch (e) {}
+      return { ok: res.ok, status: res.status, data };
+    }
+  }
+
+  const GH_BASE = "https://" + "github.com" + "/repos/";
+
+  async function uploadToGitHub(user, repo, token, path, base64Content, message) {
+    const apiUrl = GH_BASE + `${user}/${repo}/contents/${path}`;
     let sha = null;
-    const getRes = await fetch(apiUrl, { headers });
-    if (getRes.ok) {
-      const data = await getRes.json();
-      sha = data.sha;
+    const getRes = await smartRequest(apiUrl, 'GET', token);
+    if (getRes.ok && getRes.data && getRes.data.sha) {
+      sha = getRes.data.sha;
     }
 
     const body = { message, content: base64Content };
     if (sha) body.sha = sha;
 
-    const putRes = await fetch(apiUrl, {
-      method: 'PUT',
-      headers,
-      body: JSON.stringify(body)
-    });
-
+    const putRes = await smartRequest(apiUrl, 'PUT', token, body);
     if (!putRes.ok) {
-      const err = await putRes.json();
-      throw new Error(`فشل رفع ${path}: ${err.message}`);
+      const errMsg = (putRes.data && putRes.data.message) ? putRes.data.message : ('HTTP ' + putRes.status);
+      throw new Error(`فشل رفع ${path}: ${errMsg}`);
     }
   }
 
@@ -256,32 +265,27 @@
       }
 
       document.getElementById('statusLabel').textContent = 'جاري تشغيل السيرفر...';
-      const headers = {
-        'Authorization': `Bearer ${token}`,
-        'Accept': 'application/vnd.github+json',
-        'Content-Type': 'application/json'
-      };
-
-      const wfRes = await fetch(`https://github.com{user}/${repo}/actions/workflows`, { headers });
-      const wfData = await wfRes.json();
-      if (!wfData.workflows || wfData.workflows.length === 0) {
+      const wfRes = await smartRequest(GH_BASE + `${user}/${repo}/actions/workflows`, 'GET', token);
+      if (!wfRes.ok || !wfRes.data.workflows || wfRes.data.workflows.length === 0) {
         throw new Error('لم يتم العثور على ملف Workflow في المستودع!');
       }
-      const workflowId = wfData.workflows[0].id;
+      const workflowId = wfRes.data.workflows[0].id;
 
       log('🚀 تم إرسال أمر بناء الـ APK إلى GitHub Actions...');
-      let dispatchRes = await fetch(`https://github.com{user}/${repo}/actions/workflows/${workflowId}/dispatches`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ ref: 'main', inputs: { app_name: appName, package_id: pkgId } })
-      });
+      let dispatchRes = await smartRequest(
+        GH_BASE + `${user}/${repo}/actions/workflows/${workflowId}/dispatches`,
+        'POST',
+        token,
+        { ref: 'main', inputs: { app_name: appName, package_id: pkgId } }
+      );
 
       if (!dispatchRes.ok) {
-        dispatchRes = await fetch(`https://github.com{user}/${repo}/actions/workflows/${workflowId}/dispatches`, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({ ref: 'master', inputs: { app_name: appName, package_id: pkgId } })
-        });
+        dispatchRes = await smartRequest(
+          GH_BASE + `${user}/${repo}/actions/workflows/${workflowId}/dispatches`,
+          'POST',
+          token,
+          { ref: 'master', inputs: { app_name: appName, package_id: pkgId } }
+        );
         if (!dispatchRes.ok) throw new Error('تعذر تشغيل البناء، تأكد من صلاحيات التوكن (repo + workflow).');
       }
 
@@ -291,9 +295,8 @@
 
       let completed = false;
       for (let i = 0; i < 36; i++) {
-        const runsRes = await fetch(`https://github.com{user}/${repo}/actions/runs?per_page=1`, { headers });
-        const runsData = await runsRes.json();
-        const latestRun = runsData.workflow_runs[0];
+        const runsRes = await smartRequest(GH_BASE + `${user}/${repo}/actions/runs?per_page=1`, 'GET', token);
+        const latestRun = (runsRes.ok && runsRes.data.workflow_runs) ? runsRes.data.workflow_runs[0] : null;
 
         if (latestRun && latestRun.status === 'completed') {
           completed = true;
