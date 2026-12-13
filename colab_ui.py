@@ -2,50 +2,49 @@ import gradio as gr, requests, base64, time
 
 OWNER, REPO = "mm0523482-cmyk", "html-to-apk"
 
-def upload_file(url, content_b64, message, headers):
+def force_upload(url, content_b64, message, headers):
     r_get = requests.get(url, headers=headers)
-    data = {"message": message, "content": content_b64}
     if r_get.status_code == 200:
-        data["sha"] = r_get.json()["sha"]
-    return requests.put(url, json=data, headers=headers)
+        sha = r_get.json().get("sha")
+        requests.delete(url, json={"message": "clean old file", "sha": sha}, headers=headers)
+        time.sleep(1)
+    return requests.put(url, json={"message": message, "content": content_b64}, headers=headers)
 
 def build(tok, html, icon, name, pkg):
     if not tok or not html:
         return "⚠️ يرجى إدخال رمز GitHub Token ورفع ملف HTML أولاً!", None
     
     clean_tok = tok.strip()
-    if not clean_tok.startswith(("ghp_", "github_pat_")):
-        return "❌ صيغة الرمز غير صحيحة! يجب أن يبدأ الرمز بـ ghp_ (تأكد أنك نسخت الرمز وليس رابطاً أو نصاً آخر).", None
-
     h = {"Authorization": f"token {clean_tok}", "Accept": "application/vnd.github.v3+json"}
     s = chr(47)
     base_api = f"https:{s}{s}github.com{s}repos{s}{OWNER}{s}{REPO}"
 
-    # 1. رفع ملف HTML باسم index.html
+    # 1. رفع ملف HTML
     html_b64 = base64.b64encode(open(html.name, "rb").read()).decode()
-    r_html = upload_file(f"{base_api}{s}contents{s}index.html", html_b64, f"Update HTML for {name}", h)
+    r_html = force_upload(f"{base_api}{s}contents{s}index.html", html_b64, f"Upload HTML for {name}", h)
     if r_html.status_code not in [200, 201]:
-        return f"❌ فشل رفع ملف HTML (تأكد من صلاحية الرمز): كود الخطأ {r_html.status_code}", None
+        return f"❌ فشل رفع ملف HTML: {r_html.status_code} - {r_html.json().get('message', '')}", None
 
-    # 2. رفع الأيقونة باسم icon.png إذا تم اختيارها
+    # 2. رفع الأيقونة إذا وجدت
     if icon is not None:
         icon_b64 = base64.b64encode(open(icon.name, "rb").read()).decode()
-        r_icon = upload_file(f"{base_api}{s}contents{s}icon.png", icon_b64, f"Update icon for {name}", h)
+        r_icon = force_upload(f"{base_api}{s}contents{s}icon.png", icon_b64, f"Upload icon for {name}", h)
         if r_icon.status_code not in [200, 201]:
-            return f"❌ فشل رفع الأيقونة: كود الخطأ {r_icon.status_code}", None
+            return f"❌ فشل رفع الأيقونة: {r_icon.status_code}", None
 
-    # 3. تشغيل عملية البناء (Workflow)
+    # 3. تشغيل البناء
     uw = f"{base_api}{s}actions{s}workflows"
     r_wf = requests.get(uw, headers=h)
-    if r_wf.status_code != 200 or not r_wf.json().get("workflows"):
-        return "❌ لم يتم العثور على ملف Workflow أو الرمز يفتقر لصلاحية workflow.", None
+    workflows = r_wf.json().get("workflows", [])
+    if not workflows:
+        return "❌ لم يتم العثور على ملف Workflow.", None
     
-    wf_id = r_wf.json()["workflows"][0]["id"]
+    wf_id = workflows[0]["id"]
     r_disp = requests.post(f"{uw}{s}{wf_id}{s}dispatches", json={"ref": "main", "inputs": {"app_name": name, "package_id": pkg}}, headers=h)
     if r_disp.status_code != 204:
-        return f"❌ فشل بدء البناء: كود الخطأ {r_disp.status_code}", None
+        return f"❌ فشل بدء البناء: {r_disp.status_code} - {r_disp.json().get('message', '')}", None
 
-    # 4. انتظار اكتمال البناء وجلب ملف APK
+    # 4. انتظار النتيجة
     time.sleep(12)
     ur = f"{base_api}{s}actions{s}runs"
     for _ in range(35):
@@ -56,7 +55,7 @@ def build(tok, html, icon, name, pkg):
                 if arts:
                     out = f"{name.replace(' ', '_')}_APK.zip"
                     open(out, "wb").write(requests.get(arts[0]["archive_download_url"], headers=h).content)
-                    return f"✅ تم بناء تطبيق ({name}) مع الأيقونة بنجاح! حمّل الملف المضغوط بالأسفل.", out
+                    return f"✅ تم بناء تطبيق ({name}) بنجاح! حمّل الملف المضغوط بالأسفل.", out
             return f"❌ فشل البناء في GitHub Actions. الحالة: {runs[0]['conclusion']}", None
         time.sleep(10)
     return "⏳ استغرق البناء وقتاً أطول من المعتاد، يمكنك تحميله من تبويب Actions في مستودعك.", None
