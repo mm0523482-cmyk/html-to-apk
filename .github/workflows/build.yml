@@ -39,9 +39,99 @@ jobs:
           cp node_modules/html2pdf.js/dist/html2pdf.bundle.min.js www/html2pdf.js
           npx cap init "${{ github.event.inputs.app_name }}" "${{ github.event.inputs.package_id }}" --web-dir www
           npx cap add android
-          npx cap sync android
 
-      - name: Enable Permissions in AndroidManifest
+      - name: Inject Native Print, Share & Download Bridge
+        run: |
+          MAIN_ACT=$(find /tmp/app_build/android/app/src/main/java -name "MainActivity.java")
+          PKG_NAME=$(grep "package " "$MAIN_ACT" | awk '{print $2}' | tr -d ';')
+          
+          cat <<EOF > "$MAIN_ACT"
+          package $PKG_NAME;
+
+          import android.content.Context;
+          import android.os.Bundle;
+          import android.print.PrintAttributes;
+          import android.print.PrintDocumentAdapter;
+          import android.print.PrintManager;
+          import android.webkit.JavascriptInterface;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  this.bridge.getWebView().addJavascriptInterface(new Object() {
+                      @JavascriptInterface
+                      public void print() {
+                          runOnUiThread(() -> {
+                              PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                              PrintDocumentAdapter printAdapter = bridge.getWebView().createPrintDocumentAdapter("Document");
+                              printManager.print("PrintJob", printAdapter, new PrintAttributes.Builder().build());
+                          });
+                      }
+                  }, "AndroidPrint");
+              }
+          }
+          EOF
+
+          cat <<'EOF' > /tmp/app_build/www/native-bridge.js
+          document.addEventListener("DOMContentLoaded", function() {
+            window.print = function() {
+              if (window.AndroidPrint) {
+                window.AndroidPrint.print();
+              }
+            };
+
+            navigator.share = async function(data) {
+              try {
+                const { Share } = Capacitor.Plugins;
+                await Share.share({
+                  title: data.title || 'مشاركة',
+                  text: data.text || '',
+                  url: data.url || '',
+                  dialogTitle: 'مشاركة عبر'
+                });
+              } catch (e) {
+                console.error('Share error:', e);
+              }
+            };
+
+            document.addEventListener('click', async function(e) {
+              const link = e.target.closest('a[download], a[href^="data:"], a[href^="blob:"]');
+              if (!link) return;
+              e.preventDefault();
+              try {
+                const href = link.href;
+                const fileName = link.getAttribute('download') || ('file_' + Date.now() + '.pdf');
+                const response = await fetch(href);
+                const blob = await response.blob();
+                const reader = new FileReader();
+                reader.onloadend = async function() {
+                  const base64Data = reader.result.split(',')[1];
+                  const { Filesystem, Share } = Capacitor.Plugins;
+                  const savedFile = await Filesystem.writeFile({
+                    path: fileName,
+                    data: base64Data,
+                    directory: 'CACHE'
+                  });
+                  await Share.share({
+                    title: fileName,
+                    url: savedFile.uri,
+                    dialogTitle: 'حفظ أو مشاركة الملف'
+                  });
+                };
+                reader.readAsDataURL(blob);
+              } catch (err) {
+                alert('خطأ في تصدير الملف: ' + err.message);
+              }
+            }, true);
+          });
+          EOF
+
+          sed -i 's/<\/head>/<script src="native-bridge.js"><\/script><\/head>/i' /tmp/app_build/www/index.html
+          cd /tmp/app_build && npx cap sync android
+
+      - name: Enable Permissions & FileProvider in AndroidManifest
         run: |
           MANIFEST="/tmp/app_build/android/app/src/main/AndroidManifest.xml"
           sed -i 's/<application/<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" \/>\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" \/>\n    <application/' $MANIFEST
@@ -71,4 +161,3 @@ jobs:
         with:
           name: app-release-apk
           path: /tmp/app_build/android/app/build/outputs/apk/debug/app-debug.apk
-          
