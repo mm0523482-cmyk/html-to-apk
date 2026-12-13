@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Smart APK Builder</title>
+<title>HTML2APK Pro</title>
 <style>
   :root {
     --bg: #0b1120; --card: #1e293b; --border: #334155;
@@ -34,24 +34,24 @@
 <body>
 
 <div class="header">
-  <h1>🚀 صانع تطبيقات الأندرويد الذكي</h1>
+  <h1>🚀 HTML2APK Pro</h1>
   <p>حوّل ملفات HTML / STN إلى تطبيق APK مباشرة من هاتفك</p>
 </div>
 
-<!-- قسم إعدادات المستودع (تُحفظ لمرة واحدة) -->
+<!-- قسم إعدادات المستودع (مُعبأ مسبقاً ببياناتك) -->
 <div class="card">
   <div class="card-title">
     <span>🔐 إعدادات مستودع GitHub</span>
-    <button class="btn btn-save" onclick="saveConfig()">💾 حفظ البيانات</button>
+    <button class="btn btn-save" onclick="saveConfig()">💾 حفظ المفتاح</button>
   </div>
   <label>اسم المستخدم في GitHub (Username)</label>
-  <input type="text" id="ghUser" placeholder="مثال: ahmed123">
+  <input type="text" id="ghUser" value="mm0523482-cmyk">
 
   <label>اسم المستودع (Repository Name)</label>
-  <input type="text" id="ghRepo" placeholder="مثال: html-to-apk">
+  <input type="text" id="ghRepo" value="html-to-apk">
 
   <label>الرمز السري (GitHub Personal Access Token)</label>
-  <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+  <input type="password" id="ghToken" placeholder="الصق المفتاح السري هنا (ghp_...)">
 </div>
 
 <!-- قسم بيانات التطبيق واختيار الملفات -->
@@ -88,15 +88,18 @@
 <!-- سجل العمليات المباشر -->
 <div class="card">
   <div class="card-title"><span>📋 حالة البناء المباشرة</span></div>
-  <div class="log-box" id="logBox">بانتظار بدء العملية...</div>
+  <div class="log-box" id="logBox">بيانات المستودع جاهزة ✅ الصق المفتاح السري واضغط حفظ...</div>
 </div>
 
 <script>
-  // تحميل البيانات المحفوظة تلقائياً عند فتح التطبيق
+  // تحميل البيانات المحفوظة تلقائياً مع الحفاظ على القيم الافتراضية لمستودعك
   window.onload = function() {
     if (localStorage.getItem('gh_user')) document.getElementById('ghUser').value = localStorage.getItem('gh_user');
     if (localStorage.getItem('gh_repo')) document.getElementById('ghRepo').value = localStorage.getItem('gh_repo');
-    if (localStorage.getItem('gh_token')) document.getElementById('ghToken').value = localStorage.getItem('gh_token');
+    if (localStorage.getItem('gh_token')) {
+      document.getElementById('ghToken').value = localStorage.getItem('gh_token');
+      log('✅ تم استرجاع المفتاح السري المحفوظ مسبقاً. اختر ملفك وابدأ البناء!');
+    }
   };
 
   function log(msg) {
@@ -110,7 +113,7 @@
     localStorage.setItem('gh_user', document.getElementById('ghUser').value.trim());
     localStorage.setItem('gh_repo', document.getElementById('ghRepo').value.trim());
     localStorage.setItem('gh_token', document.getElementById('ghToken').value.trim());
-    log('✅ تم حفظ بيانات GitHub في ذاكرة الهاتف بنجاح.');
+    log('✅ تم حفظ المفتاح السري في ذاكرة الهاتف بنجاح.');
   }
 
   function showFileName(inputId, labelId) {
@@ -135,7 +138,6 @@
       'Content-Type': 'application/json'
     };
 
-    // جلب SHA للملف القديم إن وجد لتحديثه
     let sha = null;
     const getRes = await fetch(apiUrl, { headers });
     if (getRes.ok) {
@@ -168,7 +170,7 @@
     const htmlFile = document.getElementById('htmlFile').files[0];
     const iconFile = document.getElementById('iconFile').files[0];
 
-    if (!user || !repo || !token) return alert('يرجى إدخال بيانات GitHub والرمز السري أولاً!');
+    if (!user || !repo || !token) return alert('يرجى لصق المفتاح السري (GitHub Token) أولاً!');
     if (!htmlFile) return alert('يرجى اختيار ملف HTML أو STN أولاً!');
 
     const btn = document.getElementById('buildBtn');
@@ -214,7 +216,6 @@
       });
 
       if (!dispatchRes.ok) {
-        // محاولة فرع master إذا لم يكن main
         const dispatchMaster = await fetch(`https://github.com{user}/${repo}/actions/workflows/${workflowId}/dispatches`, {
           method: 'POST',
           headers,
@@ -229,7 +230,6 @@
       log('⚙️ البناء قيد التنفيذ الآن (يستغرق عادةً دقيقتين إلى 3 دقائق)...');
       await new Promise(r => setTimeout(r, 8000));
 
-      // متابعة حالة البناء كل 10 ثوانٍ
       let completed = false;
       for (let i = 0; i < 30; i++) {
         const runsRes = await fetch(`https://github.com{user}/${repo}/actions/runs?per_page=1`, { headers });
