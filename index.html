@@ -1,248 +1,975 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no">
+<html lang="tr" dir="ltr">
 <head>
 <meta charset="UTF-8">
-<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HTML2APK Builder</title>
+<title>Sürme Tek Cam Pro v11</title>
 <style>
-*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
-body{background:#f1f5f9;margin:0;padding:15px;color:#0f172a}
-.card{max-width:520px;margin:0 auto;background:#fff;padding:20px;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
-h1{margin:0 0 6px;font-size:21px;color:#0f172a;text-align:center}
-p.sub{margin:0 0 18px;font-size:13px;color:#64748b;text-align:center}
-.group{margin-bottom:14px}
-label{display:block;font-size:13px;font-weight:bold;margin-bottom:5px;color:#334155}
-input[type=text],input[type=password],textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;direction:ltr;text-align:left}
-input[type=file]{width:100%;padding:10px;border:2px dashed #94a3b8;border-radius:8px;background:#f8fafc;font-size:13px}
-textarea{min-height:80px;font-family:monospace;font-size:12px}
-.icon-row{display:flex;align-items:center;gap:12px}
-.icon-preview{width:54px;height:54px;border-radius:12px;border:1px solid #cbd5e1;object-fit:cover;background:#10b981;flex-shrink:0}
-button{width:100%;padding:14px;font-size:16px;font-weight:bold;border:none;border-radius:10px;cursor:pointer;margin-top:6px}
-.btn-build{background:#10b981;color:#fff}
-.btn-build:disabled{background:#94a3b8;cursor:not-allowed}
-.btn-dl{background:#2563eb;color:#fff;display:none;margin-top:12px;text-align:center;text-decoration:none;padding:14px;border-radius:10px;font-weight:bold}
-.status{margin-top:14px;padding:12px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:13px;line-height:1.6;display:none}
-.token-box{background:#fffbeb;border:1px solid #fde68a;padding:10px;border-radius:8px;margin-bottom:14px}
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #2563eb;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --warn: #d97706;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+  header {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: #fff; padding: 14px 18px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  header h1 { margin: 0; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+  .badge { background: #22c55e; color: #052e16; font-size: 0.72rem; padding: 2px 8px; border-radius: 12px; font-weight: 700; }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    border: none; border-radius: 8px; padding: 8px 12px; font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-lang { background: #f59e0b; color: #111827; font-weight: 700; }
+  .btn-print { background: #e2e8f0; color: #0f172a; }
+  .btn-clear { background: var(--danger); color: #fff; }
+  .btn-primary { background: var(--primary-light); color: #fff; width: 100%; justify-content: center; padding: 11px; font-size: 0.95rem; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+
+  .tabs {
+    display: flex; overflow-x: auto; background: #fff; border-bottom: 2px solid var(--border);
+    padding: 6px 10px; gap: 6px; position: sticky; top: 0; z-index: 20;
+  }
+  .tab-btn {
+    background: #f8fafc; border: 1px solid var(--border); color: var(--muted);
+    padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; white-space: nowrap; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .container { max-width: 1100px; margin: 16px auto; padding: 0 12px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .card {
+    background: var(--card); border-radius: 12px; padding: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; margin-bottom: 16px;
+  }
+  .card-title { margin: 0 0 12px 0; font-size: 1rem; color: var(--primary); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+  .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .field label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  .field input, .field select {
+    width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 0.92rem; background: #fff; color: var(--text);
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { padding: 9px 8px; border-bottom: 1px solid #e2e8f0; text-align: center; }
+  th { background: #f8fafc; color: var(--primary); font-weight: 700; }
+  tr:hover { background: #f8fafc; }
+
+  .item-card {
+    border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; margin-bottom: 14px; background: #fff;
+  }
+  .item-head {
+    background: #eff6ff; padding: 10px 14px; font-weight: 700; color: #1e3a8a;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    border-bottom: 1px solid #bfdbfe;
+  }
+
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .filter-btn { padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 0.82rem; font-weight: 600; }
+  .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .summary-box {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;
+    background: #0f172a; color: #fff; padding: 14px; border-radius: 10px; margin-bottom: 14px;
+  }
+  .sum-stat { text-align: center; }
+  .sum-stat span { display: block; font-size: 0.78rem; color: #94a3b8; }
+  .sum-stat strong { font-size: 1.15rem; color: #38bdf8; }
+
+  .bar-group { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-bottom: 12px; background: #fff; }
+  .bar-group-title { font-weight: 700; color: var(--primary); margin-bottom: 8px; border-bottom: 1px dashed #cbd5e1; padding-bottom: 6px; }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; font-size: 0.85rem; }
+  .bar-visual { flex: 1; min-width: 200px; height: 22px; background: #e2e8f0; border-radius: 6px; display: flex; overflow: hidden; }
+  .cut-seg { background: #2563eb; color: #fff; font-size: 0.72rem; display: flex; align-items: center; justify-content: center; border-right: 1px solid #fff; font-weight: 600; white-space: nowrap; padding: 0 4px; }
+  .waste-seg { background: #fecaca; color: #991b1b; font-size: 0.7rem; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+
+  .prof-thumb { width: 42px; height: 42px; object-fit: contain; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; vertical-align: middle; }
+  .img-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .img-card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; display: flex; align-items: center; gap: 10px; background: #f8fafc; }
+
+  @media print {
+    header .top-actions, .tabs, .no-print { display: none !important; }
+    .tab-panel { display: block !important; }
+    body { background: #fff; }
+    .card { box-shadow: none; border: 1px solid #999; }
+  }
 </style>
 </head>
 <body>
-<div class="card">
-<h1>🏭 محوّل HTML إلى APK</h1>
-<p class="sub">نسختك الشخصية المصلحة — تحويل حقيقي مع أيقونة مخصصة</p>
 
-<div class="token-box">
-<label>مفتاح الاتصال (GitHub Token):</label>
-<input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+<header>
+  <h1>🪟 <span data-i18n="appTitle">Sürme Tek Cam Pro</span> <span class="badge">v11</span></h1>
+  <div class="top-actions">
+    <select id="barLenSelect" class="btn btn-outline" onchange="renderAll()">
+      <option value="600">Boy: 600 cm</option>
+      <option value="650">Boy: 650 cm</option>
+      <option value="500">Boy: 500 cm</option>
+    </select>
+    <button type="button" id="langToggleBtn" class="btn btn-lang" onclick="toggleLanguage()">🇸🇦 العربية</button>
+    <button type="button" class="btn btn-print" onclick="window.print()">🖨️ <span data-i18n="btnPrint">Yazdır / PDF</span></button>
+    <button type="button" class="btn btn-clear" onclick="clearAllData()">🗑️ <span data-i18n="btnClearAll">Tümünü Temizle</span></button>
+  </div>
+</header>
+
+<div class="tabs no-print">
+  <button type="button" class="tab-btn active" onclick="switchTab(0, this)" data-i18n="tab1">1. Ölçü Girişi</button>
+  <button type="button" class="tab-btn" onclick="switchTab(1, this)" data-i18n="tab2">2. Kesim ve Cam Listesi</button>
+  <button type="button" class="tab-btn" onclick="switchTab(2, this)" data-i18n="tab3">3. Boy Kesim Planı</button>
+  <button type="button" class="tab-btn" onclick="switchTab(3, this)" data-i18n="tab4">4. Sipariş Özeti</button>
+  <button type="button" class="tab-btn" onclick="switchTab(4, this)" data-i18n="tab5">5. Ayarlar, Renkler ve Resimler</button>
 </div>
 
-<div class="group">
-<label>1. اختر ملف HTML من هاتفك:</label>
-<input type="file" id="htmlFile" accept=".html,.htm,text/html">
-</div>
+<div class="container">
 
-<div class="group">
-<label>أو الصق كود HTML هنا مباشرة:</label>
-<textarea id="htmlCode" placeholder="<!DOCTYPE html>..."></textarea>
-</div>
+  <!-- TAB 1: INPUT -->
+  <div class="tab-panel active" id="panel-0">
+    <div class="card">
+      <div class="card-title">
+        <span data-i18n="addTitle">Yeni Ölçü Ekle</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-outline" onclick="loadSampleData()" data-i18n="btnSamples">📋 Örnek Ölçüler</button>
+        </div>
+      </div>
+      <div class="grid-form">
+        <div class="field">
+          <label data-i18n="lblWidth">Genişlik / En (cm)</label>
+          <input type="number" id="inW" step="0.1" placeholder="344" value="344">
+        </div>
+        <div class="field">
+          <label data-i18n="lblHeight">Yükseklik / Boy (cm)</label>
+          <input type="number" id="inH" step="0.1" placeholder="200" value="200">
+        </div>
+        <div class="field">
+          <label data-i18n="lblKanat">Kanat / Cam Adedi (2 - 10)</label>
+          <select id="inK">
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4" selected>4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-i18n="lblAltType">Alt Kasa Tipi</label>
+          <select id="inAltType">
+            <option value="esikli" data-i18n="optEsikli">Eşikli (Eşikli Alt Kasa)</option>
+            <option value="esiksiz" data-i18n="optEsiksiz">Eşiksiz (Eşiksiz Alt Kasa)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-i18n="lblRay">Sistem Rayı (Üst + Alt)</label>
+          <select id="inRay">
+            <option value="3" data-i18n="optRay3">3 Ray (Üçlü Sistem)</option>
+            <option value="5" data-i18n="optRay5">5 Ray (Beşli Sistem)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-i18n="lblColor">Profil Rengi</label>
+          <select id="inColor"></select>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="addMeasurement()">➕ <span data-i18n="btnAdd">Listeye Ekle</span></button>
+    </div>
 
-<div class="group">
-<label>2. أيقونة التطبيق (اختياري - صورة من المعرض):</label>
-<div class="icon-row">
-<img id="iconPreview" class="icon-preview" src="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%2310b981'/%3E%3Ctext x='50' y='62' font-size='42' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EAPK%3C/text%3E%3C/svg%3E">
-<input type="file" id="iconFile" accept="image/*">
-</div>
-</div>
+    <div class="card">
+      <div class="card-title">
+        <span><span data-i18n="addedListTitle">Girilen Ölçüler</span> (<span id="countBadge">0</span>)</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th data-i18n="thW">En (cm)</th>
+              <th data-i18n="thH">Boy (cm)</th>
+              <th data-i18n="thK">Kanat</th>
+              <th data-i18n="thSys">Sistem / Kasa</th>
+              <th data-i18n="thColor">Renk</th>
+              <th data-i18n="thDel">Sil</th>
+            </tr>
+          </thead>
+          <tbody id="itemsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
-<div class="group">
-<label>3. اسم التطبيق (App Name):</label>
-<input type="text" id="appName" value="My Smart App" placeholder="Isicam Siparis">
-</div>
+  <!-- TAB 2: CUTTING & GLASS -->
+  <div class="tab-panel" id="panel-1">
+    <div class="card">
+      <div class="card-title">
+        <span data-i18n="detailTitle">Detaylı Kesim ve Cam Listesi</span>
+        <button type="button" class="btn btn-success no-print" onclick="copyWhatsApp()">📋 <span data-i18n="btnCopy">WhatsApp Kopyala</span></button>
+      </div>
+      <div class="filter-bar no-print">
+        <button type="button" class="filter-btn active" onclick="setFilter('all', this)" data-i18n="fltAll">Tümü</button>
+        <button type="button" class="filter-btn" onclick="setFilter('cam', this)" data-i18n="fltCam">Sadece Cam</button>
+        <button type="button" class="filter-btn" onclick="setFilter('kasa', this)" data-i18n="fltKasa">Sadece Kasa</button>
+        <button type="button" class="filter-btn" onclick="setFilter('kanat', this)" data-i18n="fltKanat">Kanat ve Çıta</button>
+      </div>
+      <div class="summary-box" id="detailSummary"></div>
+      <div id="detailCardsContainer"></div>
+    </div>
+  </div>
 
-<div class="group">
-<label>4. معرف الحزمة (Package ID - إنجليزي صغير بدون مسافات):</label>
-<input type="text" id="pkgId" value="com.app.smart1" placeholder="com.app.isicam">
-</div>
+  <!-- TAB 3: BAR OPTIMIZATION -->
+  <div class="tab-panel" id="panel-2">
+    <div class="card">
+      <div class="card-title">
+        <span data-i18n="optTitle">Boy Kesim Optimizasyonu (Renk ve Profil İzoleli)</span>
+      </div>
+      <div id="optContainer"></div>
+    </div>
+  </div>
 
-<button type="button" class="btn-build" id="buildBtn" onclick="startBuild()">🚀 تحويل وبناء APK الآن</button>
-<div class="status" id="statusBox"></div>
-<a id="downloadLink" class="btn-dl" target="_blank">⬇️ فتح صفحة تحميل الـ APK الجاهز</a>
+  <!-- TAB 4: ORDER SUMMARY -->
+  <div class="tab-panel" id="panel-3">
+    <div class="card">
+      <div class="card-title">
+        <span data-i18n="ordTitle">Malzeme ve Profil Sipariş Özeti</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thImg">Resim</th>
+              <th data-i18n="thProf">Profil / Malzeme</th>
+              <th data-i18n="thColor">Renk</th>
+              <th data-i18n="thNet">Net Metre</th>
+              <th data-i18n="thBars">Gereken Boy</th>
+            </tr>
+          </thead>
+          <tbody id="orderTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: SETTINGS -->
+  <div class="tab-panel" id="panel-4">
+    <div class="card">
+      <div class="card-title">
+        <span data-i18n="setDedTitle">Ölçü Düşüm Ayarları (cm)</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-outline" onclick="resetDefaults()" data-i18n="btnReset">🔄 Varsayılanlara Dön</button>
+          <button type="button" class="btn btn-success" onclick="saveSettings()" data-i18n="btnSave">💾 Ayarları Kaydet</button>
+        </div>
+      </div>
+      <div class="grid-form">
+        <div class="field"><label data-i18n="setKasaW">Üst/Alt Kasa Düşümü</label><input type="number" step="0.1" id="s_kasaW"></div>
+        <div class="field"><label data-i18n="setKasaH">Yan Kasa Düşümü</label><input type="number" step="0.1" id="s_kasaH"></div>
+        <div class="field"><label data-i18n="setCamH">Cam Boy Düşümü</label><input type="number" step="0.1" id="s_camH"></div>
+        <div class="field"><label data-i18n="setCitaH">Çıta Boy Düşümü</label><input type="number" step="0.1" id="s_citaH"></div>
+        <div class="field"><label data-i18n="setKanatPlus">Kanat Fazlası (+cm)</label><input type="number" step="0.1" id="s_kanatPlus"></div>
+        <div class="field"><label data-i18n="setBlade">Testere Payı (cm)</label><input type="number" step="0.1" id="s_blade"></div>
+        <div class="field"><label data-i18n="setCam2">2 Kanat Cam En Düzeltme</label><input type="number" step="0.1" id="s_cam2"></div>
+        <div class="field"><label data-i18n="setCam3">3 Kanat Cam En Düzeltme</label><input type="number" step="0.1" id="s_cam3"></div>
+        <div class="field"><label data-i18n="setCam4">4 Kanat Cam En Düzeltme</label><input type="number" step="0.1" id="s_cam4"></div>
+        <div class="field"><label data-i18n="setCamOther">5-10 Kanat Cam En Düzeltme</label><input type="number" step="0.1" id="s_camOther"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span data-i18n="setColorTitle">Renk Listesi Yönetimi</span></div>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <input type="text" id="newColorInput" style="flex:1; padding:8px; border:1px solid #cbd5e1; border-radius:8px;" placeholder="RAL 9006 Gri">
+        <button type="button" class="btn btn-primary" style="width:auto;" onclick="addNewColor()" data-i18n="btnAddColor">+ Renk Ekle</button>
+      </div>
+      <div id="colorTags" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span data-i18n="setImgTitle">Profil Kesit Resimleri</span></div>
+      <div class="img-grid" id="profileImgGrid"></div>
+    </div>
+  </div>
+
 </div>
 
 <script>
-const OWNER = "mm0523482-cmyk";
-const REPO = "html-to-apk";
-const WORKFLOW = "build.yml";
-const API = "https://github.com";
-let customIconB64 = null;
-
-window.onload = () => {
-  const saved = localStorage.getItem("gh_apk_token");
-  if (saved) document.getElementById("ghToken").value = saved;
+const I18N = {
+  tr: {
+    appTitle: "Sürme Tek Cam Pro",
+    btnPrint: "Yazdır / PDF",
+    btnClearAll: "Tümünü Temizle",
+    tab1: "1. Ölçü Girişi",
+    tab2: "2. Kesim ve Cam Listesi",
+    tab3: "3. Boy Kesim Planı",
+    tab4: "4. Sipariş Özeti",
+    tab5: "5. Ayarlar, Renkler ve Resimler",
+    addTitle: "Yeni Ölçü Ekle",
+    btnSamples: "📋 Örnek Ölçüler",
+    lblWidth: "Genişlik / En (cm)",
+    lblHeight: "Yükseklik / Boy (cm)",
+    lblKanat: "Kanat / Cam Adedi (2 - 10)",
+    lblAltType: "Alt Kasa Tipi",
+    optEsikli: "Eşikli (Eşikli Alt Kasa)",
+    optEsiksiz: "Eşiksiz (Eşiksiz Alt Kasa)",
+    lblRay: "Sistem Rayı (Üst + Alt)",
+    optRay3: "3 Ray (Üçlü Sistem)",
+    optRay5: "5 Ray (Beşli Sistem)",
+    lblColor: "Profil Rengi",
+    btnAdd: "Listeye Ekle",
+    addedListTitle: "Girilen Ölçüler",
+    thW: "En (cm)",
+    thH: "Boy (cm)",
+    thK: "Kanat",
+    thSys: "Sistem / Kasa",
+    thColor: "Renk",
+    thDel: "Sil",
+    detailTitle: "Detaylı Kesim ve Cam Listesi",
+    btnCopy: "WhatsApp Kopyala",
+    fltAll: "Tümü",
+    fltCam: "Sadece Cam",
+    fltKasa: "Sadece Kasa",
+    fltKanat: "Kanat ve Çıta",
+    optTitle: "Boy Kesim Optimizasyonu (Renk ve Profil İzoleli)",
+    ordTitle: "Malzeme ve Profil Sipariş Özeti",
+    thImg: "Resim",
+    thProf: "Profil / Malzeme",
+    thNet: "Net Metre",
+    thBars: "Gereken Boy",
+    setDedTitle: "Ölçü Düşüm Ayarları (cm)",
+    btnReset: "🔄 Varsayılanlara Dön",
+    btnSave: "💾 Ayarları Kaydet",
+    setKasaW: "Üst/Alt Kasa Düşümü",
+    setKasaH: "Yan Kasa Düşümü",
+    setCamH: "Cam Boy Düşümü",
+    setCitaH: "Çıta Boy Düşümü",
+    setKanatPlus: "Kanat Fazlası (+cm)",
+    setBlade: "Testere Payı (cm)",
+    setCam2: "2 Kanat Cam En Düzeltme",
+    setCam3: "3 Kanat Cam En Düzeltme",
+    setCam4: "4 Kanat Cam En Düzeltme",
+    setCamOther: "5-10 Kanat Cam En Düzeltme",
+    setColorTitle: "Renk Listesi Yönetimi",
+    btnAddColor: "+ Renk Ekle",
+    setImgTitle: "Profil Kesit Resimleri",
+    colProf: "Profil Adı",
+    colOlcu: "Ölçü",
+    colAdet: "Adet",
+    colTop: "Toplam",
+    statItems: "Toplam Poz",
+    statGlassPcs: "Toplam Cam Adedi",
+    statGlassM2: "Toplam Cam Alanı",
+    statProfM: "Toplam Profil (m)",
+    pUst3: "Üst Kasa (3 Ray)",
+    pUst5: "Üst Kasa (5 Ray)",
+    pAltE3: "Eşikli Alt Kasa (3 Ray)",
+    pAltE5: "Eşikli Alt Kasa (5 Ray)",
+    pAltS3: "Eşiksiz Alt Kasa (3 Ray)",
+    pAltS5: "Eşiksiz Alt Kasa (5 Ray)",
+    pYan: "Yan Kasa",
+    pKanat: "Kanat (+2mm)",
+    pCita: "Çıta",
+    pCam: "Tek Cam (En × Boy)",
+    lblBar: "Boy",
+    lblRem: "Fire",
+    lblBarsUnit: "Boy",
+    confirmClear: "Tüm girilen ölçüler silinsin mi?",
+    alertSaved: "Ayarlar kaydedildi!",
+    alertCopied: "Kesim listesi kopyalandı!"
+  },
+  ar: {
+    appTitle: "نظام السحاب زجاج مفرد Pro",
+    btnPrint: "طباعة / PDF",
+    btnClearAll: "إفراغ الكل",
+    tab1: "1. إدخال القياسات",
+    tab2: "2. جدول التفصيل والزجاج",
+    tab3: "3. خطة قص البارات",
+    tab4: "4. ملخص الطلبية",
+    tab5: "5. الإعدادات والألوان والصور",
+    addTitle: "إضافة قياس جديد",
+    btnSamples: "📋 قياسات تجريبية",
+    lblWidth: "العرض الكلي (cm)",
+    lblHeight: "الارتفاع الكلي (cm)",
+    lblKanat: "عدد القطع / الدرفات (2 - 10)",
+    lblAltType: "نوع الحلق السفلي",
+    optEsikli: "Eşikli (حلق سفلي بعتبة)",
+    optEsiksiz: "Eşiksiz (حلق سفلي بدون عتبة)",
+    lblRay: "سكة النظام (علوي + سفلي)",
+    optRay3: "3 Ray (نظام ثلاثي - 3 سكك)",
+    optRay5: "5 Ray (نظام خماسي - 5 سكك)",
+    lblColor: "لون البروفيل",
+    btnAdd: "إضافة إلى القائمة",
+    addedListTitle: "القياسات المضافة",
+    thW: "العرض (cm)",
+    thH: "الارتفاع (cm)",
+    thK: "العدد",
+    thSys: "النظام / الحلق",
+    thColor: "اللون",
+    thDel: "حذف",
+    detailTitle: "جدول التفصيل وقص الزجاج والألومنيوم",
+    btnCopy: "نسخ لإرسال واتساب",
+    fltAll: "الكل",
+    fltCam: "الزجاج فقط",
+    fltKasa: "الحلق فقط",
+    fltKanat: "الدرفة والشيطة",
+    optTitle: "خطة قص القضبان (معزولة حسب اللون والمقطع)",
+    ordTitle: "ملخص طلبية المقاطع والزجاج",
+    thImg: "الصورة",
+    thProf: "المقطع / المادة",
+    thNet: "الأمتار الصافية",
+    thBars: "عدد البارات",
+    setDedTitle: "إعدادات الخصم والمعادلات (cm)",
+    btnReset: "🔄 استعادة الافتراضي",
+    btnSave: "💾 حفظ الإعدادات",
+    setKasaW: "خصم الحلق العلوي/السفلي",
+    setKasaH: "خصم الحلق الجانبي",
+    setCamH: "خصم ارتفاع الزجاج",
+    setCitaH: "خصم ارتفاع الشيطة",
+    setKanatPlus: "زيادة الدرفة (+cm)",
+    setBlade: "خلوص المنشار (cm)",
+    setCam2: "تعديل عرض زجاج 2 قطعة",
+    setCam3: "تعديل عرض زجاج 3 قطع",
+    setCam4: "تعديل عرض زجاج 4 قطع",
+    setCamOther: "تعديل عرض زجاج 5-10 قطع",
+    setColorTitle: "إدارة قائمة الألوان",
+    btnAddColor: "+ إضافة لون",
+    setImgTitle: "صور مقاطع البروفيل",
+    colProf: "اسم المقطع",
+    colOlcu: "القياس",
+    colAdet: "العدد",
+    colTop: "الإجمالي",
+    statItems: "عدد البنود",
+    statGlassPcs: "إجمالي قطع الزجاج",
+    statGlassM2: "إجمالي مساحة الزجاج",
+    statProfM: "إجمالي الألومنيوم (متر)",
+    pUst3: "حلق علوي (3 Ray)",
+    pUst5: "حلق علوي (5 Ray)",
+    pAltE3: "حلق سفلي بعتبة (Eşikli 3 Ray)",
+    pAltE5: "حلق سفلي بعتبة (Eşikli 5 Ray)",
+    pAltS3: "حلق سفلي بدون عتبة (Eşiksiz 3 Ray)",
+    pAltS5: "حلق سفلي بدون عتبة (Eşiksiz 5 Ray)",
+    pYan: "حلق جانبي (Yan Kasa)",
+    pKanat: "درفة (Kanat +2mm)",
+    pCita: "شيطة (Çıta)",
+    pCam: "زجاج مفرد (عرض × ارتفاع)",
+    lblBar: "بار",
+    lblRem: "فضلة",
+    lblBarsUnit: "بار",
+    confirmClear: "هل تريد مسح جميع القياسات المدخلة؟",
+    alertSaved: "تم حفظ الإعدادات بنجاح!",
+    alertCopied: "تم نسخ جدول التفصيل للحافظة!"
+  }
 };
 
-document.getElementById("htmlFile").addEventListener("change", function(e) {
-  const file = e.target.files.item(0);
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => { document.getElementById("htmlCode").value = ev.target.result; };
-  reader.readAsText(file);
-  const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9 ]/g, " ").trim();
-  if (cleanName) {
-    document.getElementById("appName").value = cleanName;
-    document.getElementById("pkgId").value = "com.app." + cleanName.toLowerCase().replace(/[^a-z0-9]/g, "") + Math.floor(10 + Math.random()*89);
-  }
-});
+const DEFAULT_COLORS = [
+  "RAL 7016 Antrasit (أنثراسيت)",
+  "Eloksal Doğal (فضي طبيعي)",
+  "RAL 9005 Mat Siyah (أسود مطفي)",
+  "RAL 9016 Beyaz (أبيض)",
+  "Bronz C33/C34 (برونزي)",
+  "Altın Meşe (خشبي بلوط ذهبي)",
+  "Ceviz (خشبي جوزي)",
+  "RAL 7035 Açık Gri (رمادي فاتح)",
+  "RAL 1013 Krem (كريمي)",
+  "Şampanya (شامبانيا)"
+];
 
-document.getElementById("iconFile").addEventListener("change", function(e) {
-  const file = e.target.files.item(0);
+const DEFAULT_SETTINGS = {
+  kasaW: 11,
+  kasaH: 3,
+  camH: 16,
+  citaH: 19,
+  kanatPlus: 0.2,
+  blade: 0.4,
+  cam2: -4,
+  cam3: 0,
+  cam4: 0,
+  camOther: 0
+};
+
+const PROFILE_KEYS = ["pUst3", "pUst5", "pAltE3", "pAltE5", "pAltS3", "pAltS5", "pYan", "pKanat", "pCita"];
+
+const STORAGE_KEY = "surme_tek_cam_pro_v11";
+
+let state = {
+  lang: "tr",
+  filter: "all",
+  settings: { ...DEFAULT_SETTINGS },
+  colors: [...DEFAULT_COLORS],
+  images: {},
+  items: [
+    { w: 344, h: 200, k: 4, altType: "esikli", ray: "3", color: DEFAULT_COLORS[0] },
+    { w: 259, h: 200, k: 3, altType: "esiksiz", ray: "3", color: DEFAULT_COLORS[0] },
+    { w: 100, h: 200, k: 2, altType: "esiksiz", ray: "5", color: DEFAULT_COLORS[1] }
+  ]
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state.lang = parsed.lang || "tr";
+      state.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+      state.colors = Array.isArray(parsed.colors) && parsed.colors.length ? parsed.colors : [...DEFAULT_COLORS];
+      state.images = parsed.images || {};
+      state.items = Array.isArray(parsed.items) ? parsed.items : [];
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function applyLanguage() {
+  const lang = state.lang;
+  const dict = I18N[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+  const toggleBtn = document.getElementById("langToggleBtn");
+  if (toggleBtn) {
+    toggleBtn.textContent = lang === "tr" ? "🇸🇦 العربية" : "🇹🇷 Türkçe";
+  }
+
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (dict[key] !== undefined) {
+      el.textContent = dict[key];
+    }
+  });
+
+  renderProfileImageInputs();
+  renderAll();
+}
+
+function toggleLanguage() {
+  state.lang = state.lang === "tr" ? "ar" : "tr";
+  saveState();
+  applyLanguage();
+}
+
+function switchTab(idx, btn) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("panel-" + idx).classList.add("active");
+}
+
+function setFilter(f, btn) {
+  state.filter = f;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderDetails();
+}
+
+function populateColorSelect() {
+  const sel = document.getElementById("inColor");
+  const cur = sel.value;
+  sel.innerHTML = state.colors.map(c => `<option value="${c}">${c}</option>`).join("");
+  if (cur && state.colors.includes(cur)) sel.value = cur;
+}
+
+function renderColorTags() {
+  const box = document.getElementById("colorTags");
+  box.innerHTML = state.colors.map((c, i) => `
+    <span style="background:#e2e8f0; padding:5px 10px; border-radius:16px; font-size:0.82rem; display:inline-flex; align-items:center; gap:6px;">
+      ${c}
+      <button type="button" style="border:none; background:none; color:#dc2626; font-weight:bold; cursor:pointer;" onclick="removeColor(${i})">✕</button>
+    </span>
+  `).join("");
+}
+
+function addNewColor() {
+  const inp = document.getElementById("newColorInput");
+  const val = inp.value.trim();
+  if (!val) return;
+  if (!state.colors.includes(val)) {
+    state.colors.push(val);
+    saveState();
+    populateColorSelect();
+    renderColorTags();
+  }
+  inp.value = "";
+}
+
+function removeColor(idx) {
+  if (state.colors.length <= 1) return;
+  state.colors.splice(idx, 1);
+  saveState();
+  populateColorSelect();
+  renderColorTags();
+}
+
+function loadSettingsToInputs() {
+  const s = state.settings;
+  document.getElementById("s_kasaW").value = s.kasaW;
+  document.getElementById("s_kasaH").value = s.kasaH;
+  document.getElementById("s_camH").value = s.camH;
+  document.getElementById("s_citaH").value = s.citaH;
+  document.getElementById("s_kanatPlus").value = s.kanatPlus;
+  document.getElementById("s_blade").value = s.blade;
+  document.getElementById("s_cam2").value = s.cam2;
+  document.getElementById("s_cam3").value = s.cam3;
+  document.getElementById("s_cam4").value = s.cam4;
+  document.getElementById("s_camOther").value = s.camOther;
+}
+
+function saveSettings() {
+  const num = (id, def) => {
+    const v = parseFloat(document.getElementById(id).value);
+    return isNaN(v) ? def : v;
+  };
+  state.settings = {
+    kasaW: num("s_kasaW", 11),
+    kasaH: num("s_kasaH", 3),
+    camH: num("s_camH", 16),
+    citaH: num("s_citaH", 19),
+    kanatPlus: num("s_kanatPlus", 0.2),
+    blade: num("s_blade", 0.4),
+    cam2: num("s_cam2", -4),
+    cam3: num("s_cam3", 0),
+    cam4: num("s_cam4", 0),
+    camOther: num("s_camOther", 0)
+  };
+  saveState();
+  renderAll();
+  alert(I18N[state.lang].alertSaved);
+}
+
+function resetDefaults() {
+  state.settings = { ...DEFAULT_SETTINGS };
+  state.colors = [...DEFAULT_COLORS];
+  saveState();
+  loadSettingsToInputs();
+  populateColorSelect();
+  renderColorTags();
+  renderAll();
+}
+
+function renderProfileImageInputs() {
+  const dict = I18N[state.lang];
+  const grid = document.getElementById("profileImgGrid");
+  grid.innerHTML = PROFILE_KEYS.map(pk => {
+    const src = state.images[pk] || "";
+    const preview = src ? `<img src="${src}" class="prof-thumb">` : `<div class="prof-thumb" style="display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:0.7rem;">IMG</div>`;
+    return `
+      <div class="img-card">
+        ${preview}
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:0.82rem; font-weight:700; margin-bottom:4px;">${dict[pk]}</div>
+          <input type="file" accept="image/*" style="font-size:0.75rem; width:100%;" onchange="uploadProfileImg('${pk}', this)">
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function uploadProfileImg(pk, input) {
+  const file = input.files && input.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = ev => {
+  reader.onload = function(e) {
     const img = new Image();
-    img.onload = () => {
+    img.onload = function() {
       const canvas = document.createElement("canvas");
-      canvas.width = 192;
-      canvas.height = 192;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, 192, 192);
-      const dataUrl = canvas.toDataURL("image/png");
-      document.getElementById("iconPreview").src = dataUrl;
-      customIconB64 = dataUrl.substring(dataUrl.indexOf(",") + 1);
+      const max = 120;
+      let w = img.width, h = img.height;
+      if (w > h) { if (w > max) { h = Math.round(h * max / w); w = max; } }
+      else { if (h > max) { w = Math.round(w * max / h); h = max; } }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      state.images[pk] = canvas.toDataURL("image/png");
+      saveState();
+      renderProfileImageInputs();
+      renderAll();
     };
-    img.src = ev.target.result;
+    img.src = e.target.result;
   };
   reader.readAsDataURL(file);
-});
-
-function utf8ToB64(str) {
-  const bytes = new TextEncoder().encode(str);
-  let bin = "";
-  bytes.forEach(b => bin += String.fromCharCode(b));
-  return btoa(bin);
 }
 
-function log(msg) {
-  const box = document.getElementById("statusBox");
-  box.style.display = "block";
-  box.innerHTML = msg;
+function addMeasurement() {
+  const w = parseFloat(document.getElementById("inW").value);
+  const h = parseFloat(document.getElementById("inH").value);
+  const k = parseInt(document.getElementById("inK").value, 10);
+  const altType = document.getElementById("inAltType").value;
+  const ray = document.getElementById("inRay").value;
+  const color = document.getElementById("inColor").value || state.colors[0];
+
+  if (!w || w <= 0 || !h || h <= 0) return;
+  state.items.push({ w, h, k, altType, ray, color });
+  saveState();
+  renderAll();
 }
 
-async function upsertFile(path, base64Content, msg, headers) {
-  let sha = undefined;
-  const getRes = await fetch(`${API}/repos/${OWNER}/${REPO}/contents/${path}`, { headers });
-  if (getRes.ok) {
-    const getData = await getRes.json();
-    sha = getData.sha;
-  }
-  const body = { message: msg, content: base64Content };
-  if (sha) body.sha = sha;
-  const putRes = await fetch(`${API}/repos/${OWNER}/${REPO}/contents/${path}`, {
-    method: "PUT",
-    headers,
-    body: JSON.stringify(body)
+function removeItem(idx) {
+  state.items.splice(idx, 1);
+  saveState();
+  renderAll();
+}
+
+function clearAllData() {
+  if (!confirm(I18N[state.lang].confirmClear)) return;
+  state.items = [];
+  saveState();
+  renderAll();
+}
+
+function loadSampleData() {
+  state.items = [
+    { w: 344, h: 200, k: 4, altType: "esikli", ray: "3", color: state.colors[0] },
+    { w: 259, h: 200, k: 3, altType: "esiksiz", ray: "3", color: state.colors[0] },
+    { w: 100, h: 200, k: 2, altType: "esiksiz", ray: "5", color: state.colors[1] || state.colors[0] }
+  ];
+  saveState();
+  renderAll();
+}
+
+function getProfileKeysForItem(it) {
+  const ustKey = it.ray === "5" ? "pUst5" : "pUst3";
+  let altKey = "pAltE3";
+  if (it.altType === "esikli" && it.ray === "5") altKey = "pAltE5";
+  if (it.altType === "esiksiz" && it.ray === "3") altKey = "pAltS3";
+  if (it.altType === "esiksiz" && it.ray === "5") altKey = "pAltS5";
+  return { ustKey, altKey };
+}
+
+function calcItem(it) {
+  const s = state.settings;
+  let adj = s.camOther;
+  if (it.k === 2) adj = s.cam2;
+  else if (it.k === 3) adj = s.cam3;
+  else if (it.k === 4) adj = s.cam4;
+
+  const camW = (it.w + adj) / it.k;
+  const camH = it.h - s.camH;
+  const kasaW = it.w - s.kasaW;
+  const kasaH = it.h - s.kasaH;
+  const kanatW = camW + s.kanatPlus;
+  const citaH = it.h - s.citaH;
+  const glassM2 = (camW * camH * it.k) / 10000;
+
+  return { camW, camH, kasaW, kasaH, kanatW, citaH, glassM2 };
+}
+
+function renderItemsList() {
+  const dict = I18N[state.lang];
+  document.getElementById("countBadge").textContent = state.items.length;
+  const tbody = document.getElementById("itemsTableBody");
+  tbody.innerHTML = state.items.map((it, idx) => {
+    const sysLabel = `${it.altType === "esikli" ? "Eşikli" : "Eşiksiz"} - ${it.ray} Ray`;
+    return `
+      <tr>
+        <td><strong>#${idx + 1}</strong></td>
+        <td>${it.w} cm</td>
+        <td>${it.h} cm</td>
+        <td>${it.k}</td>
+        <td>${sysLabel}</td>
+        <td>${it.color}</td>
+        <td><button type="button" class="btn btn-clear" style="padding:4px 8px;" onclick="removeItem(${idx})">✕</button></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderDetails() {
+  const dict = I18N[state.lang];
+  const container = document.getElementById("detailCardsContainer");
+  let totGlassPcs = 0, totM2 = 0, totProfCm = 0;
+
+  const cardsHtml = state.items.map((it, idx) => {
+    const c = calcItem(it);
+    const { ustKey, altKey } = getProfileKeysForItem(it);
+    totGlassPcs += it.k;
+    totM2 += c.glassM2;
+    totProfCm += (c.kasaW * 2) + (c.kasaH * 2) + (c.kanatW * it.k * 2) + (c.citaH * it.k * 2);
+
+    const rows = [];
+    if (state.filter === "all" || state.filter === "kasa") {
+      rows.push(`<tr><td>${dict[ustKey]}</td><td><strong>${c.kasaW.toFixed(1)} cm</strong></td><td>1</td><td>${c.kasaW.toFixed(1)} cm</td></tr>`);
+      rows.push(`<tr><td>${dict[altKey]}</td><td><strong>${c.kasaW.toFixed(1)} cm</strong></td><td>1</td><td>${c.kasaW.toFixed(1)} cm</td></tr>`);
+      rows.push(`<tr><td>${dict.pYan}</td><td><strong>${c.kasaH.toFixed(1)} cm</strong></td><td>2</td><td>${(c.kasaH * 2).toFixed(1)} cm</td></tr>`);
+    }
+    if (state.filter === "all" || state.filter === "kanat") {
+      rows.push(`<tr><td>${dict.pKanat}</td><td><strong>${c.kanatW.toFixed(1)} cm</strong></td><td>${it.k * 2}</td><td>${(c.kanatW * it.k * 2).toFixed(1)} cm</td></tr>`);
+      rows.push(`<tr><td>${dict.pCita}</td><td><strong>${c.citaH.toFixed(1)} cm</strong></td><td>${it.k * 2}</td><td>${(c.citaH * it.k * 2).toFixed(1)} cm</td></tr>`);
+    }
+    if (state.filter === "all" || state.filter === "cam") {
+      rows.push(`<tr style="background:#f0fdf4;"><td><strong>${dict.pCam}</strong></td><td><strong>${c.camW.toFixed(1)} × ${c.camH.toFixed(1)} cm</strong></td><td><strong>${it.k}</strong></td><td><strong>${c.glassM2.toFixed(2)} m²</strong></td></tr>`);
+    }
+
+    const sysText = `${it.altType === "esikli" ? "Eşikli" : "Eşiksiz"} | ${it.ray} Ray`;
+    return `
+      <div class="item-card">
+        <div class="item-head">
+          <span>#${idx + 1} | ${it.w} × ${it.h} cm | ${it.k} Kanat | ${sysText}</span>
+          <span>🎨 ${it.color}</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>${dict.colProf}</th>
+                <th>${dict.colOlcu}</th>
+                <th>${dict.colAdet}</th>
+                <th>${dict.colTop}</th>
+              </tr>
+            </thead>
+            <tbody>${rows.join("")}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  container.innerHTML = cardsHtml;
+  document.getElementById("detailSummary").innerHTML = `
+    <div class="sum-stat"><span>${dict.statItems}</span><strong>${state.items.length}</strong></div>
+    <div class="sum-stat"><span>${dict.statGlassPcs}</span><strong>${totGlassPcs}</strong></div>
+    <div class="sum-stat"><span>${dict.statGlassM2}</span><strong>${totM2.toFixed(2)} m²</strong></div>
+    <div class="sum-stat"><span>${dict.statProfM}</span><strong>${(totProfCm / 100).toFixed(2)} m</strong></div>
+  `;
+}
+
+function renderOptimizationAndOrder() {
+  const dict = I18N[state.lang];
+  const barLen = parseFloat(document.getElementById("barLenSelect").value) || 600;
+  const blade = state.settings.blade;
+  const groups = {};
+
+  state.items.forEach((it, idx) => {
+    const c = calcItem(it);
+    const { ustKey, altKey } = getProfileKeysForItem(it);
+    const addCut = (pk, len, qty) => {
+      const gKey = `${it.color}|||${pk}`;
+      if (!groups[gKey]) groups[gKey] = { color: it.color, pk, pieces: [] };
+      for (let i = 0; i < qty; i++) {
+        groups[gKey].pieces.push({ len: +len.toFixed(1), tag: `#${idx + 1}` });
+      }
+    };
+    addCut(ustKey, c.kasaW, 1);
+    addCut(altKey, c.kasaW, 1);
+    addCut("pYan", c.kasaH, 2);
+    addCut("pKanat", c.kanatW, it.k * 2);
+    addCut("pCita", c.citaH, it.k * 2);
   });
-  if (!putRes.ok) throw new Error("فشل رفع الملف: " + path);
-}
 
-async function startBuild() {
-  const token = document.getElementById("ghToken").value.trim();
-  const code = document.getElementById("htmlCode").value.trim();
-  const appName = document.getElementById("appName").value.trim() || "Smart App";
-  const pkgId = document.getElementById("pkgId").value.trim().toLowerCase().replace(/[^a-z0-9.]/g, "") || "com.app.smart";
+  const optContainer = document.getElementById("optContainer");
+  const orderBody = document.getElementById("orderTableBody");
+  let optHtml = "";
+  let orderHtml = "";
 
-  if (!token.startsWith("ghp_") && !token.startsWith("github_pat_")) {
-    alert("يرجى لصق رمز GitHub Token الصحيح أولاً!");
-    return;
-  }
-  if (!code) {
-    alert("يرجى اختيار ملف HTML أو لصق الكود أولاً!");
-    return;
-  }
+  Object.values(groups).forEach(g => {
+    const sorted = [...g.pieces].sort((a, b) => b.len - a.len);
+    const bars = [];
+    let netCm = 0;
 
-  localStorage.setItem("gh_apk_token", token);
-  const btn = document.getElementById("buildBtn");
-  const dl = document.getElementById("downloadLink");
-  btn.disabled = true;
-  dl.style.display = "none";
-
-  const headers = {
-    "Authorization": "Bearer " + token,
-    "Accept": "application/vnd.github+json",
-    "Content-Type": "application/json"
-  };
-
-  try {
-    const startTime = Date.now() - 5000;
-    log("⏳ 1/4 جاري رفع ملف HTML والأيقونة إلى GitHub...");
-    await upsertFile("index.html", utf8ToB64(code), "Update index.html", headers);
-
-    if (customIconB64) {
-      await upsertFile("icon.png", customIconB64, "Update app icon", headers);
-    } else {
-      const checkIcon = await fetch(`${API}/repos/${OWNER}/${REPO}/contents/icon.png`, { headers });
-      if (checkIcon.ok) {
-        const iconData = await checkIcon.json();
-        await fetch(`${API}/repos/${OWNER}/${REPO}/contents/icon.png`, {
-          method: "DELETE",
-          headers,
-          body: JSON.stringify({ message: "Remove old icon", sha: iconData.sha })
-        });
-      }
-    }
-
-    log("⚙️ 2/4 جاري تشغيل محرك البناء في GitHub Actions...");
-    const dispRes = await fetch(`${API}/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        ref: "main",
-        inputs: { app_name: appName, package_id: pkgId }
-      })
-    });
-    if (!dispRes.ok) throw new Error("فشل تشغيل البناء — تأكد من صلاحية Token (workflow).");
-
-    log("🔍 3/4 جاري تحديد عملية البناء الجديدة...");
-    let targetRun = null;
-    for (let w = 0; w < 10; w++) {
-      await new Promise(r => setTimeout(r, 3000));
-      const runsRes = await fetch(`${API}/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW}/runs?per_page=5`, { headers });
-      const runsData = await runsRes.json();
-      targetRun = runsData.workflow_runs.find(r => new Date(r.created_at).getTime() >= startTime);
-      if (targetRun) break;
-    }
-    if (!targetRun) throw new Error("لم يتم العثور على العملية الجديدة، افتح تبويب Actions يدوياً.");
-
-    for (let i = 0; i < 30; i++) {
-      await new Promise(r => setTimeout(r, 4000));
-      const checkRes = await fetch(`${API}/repos/${OWNER}/${REPO}/actions/runs/${targetRun.id}`, { headers });
-      const checkData = await checkRes.json();
-      if (checkData.status === "completed") {
-        if (checkData.conclusion === "success") {
-          const artRes = await fetch(`${API}/repos/${OWNER}/${REPO}/actions/runs/${targetRun.id}/artifacts`, { headers });
-          const artData = await artRes.json();
-          if (artData.artifacts && artData.artifacts.length > 0) {
-            log("✅ <b>تم إنتاج ملف APK الحقيقي بنجاح!</b><br>اضغط على الزر الأزرق بالأسفل ثم انزل لقسم <b>Artifacts</b> لتحميله.");
-            dl.href = targetRun.html_url;
-            dl.style.display = "block";
-          } else {
-            log("❌ اكتمل البناء لكن لم يتم العثور على ملف APK في Artifacts.");
-          }
-        } else {
-          log("❌ فشل البناء أثناء التجميع. افتح السجل للتفاصيل: <a href='" + targetRun.html_url + "' target='_blank'>عرض الخطأ</a>");
+    sorted.forEach(p => {
+      netCm += p.len;
+      let placed = false;
+      for (let b of bars) {
+        const needed = b.cuts.length === 0 ? p.len : p.len + blade;
+        if (b.rem >= needed) {
+          b.cuts.push(p);
+          b.rem = +(b.rem - needed).toFixed(1);
+          placed = true;
+          break;
         }
-        btn.disabled = false;
-        return;
       }
-      log(`🔨 4/4 جاري تجميع ملف APK الحقيقي... (${(i+1)*4 + 6} ثانية)`);
-    }
-  } catch (err) {
-    log("❌ خطأ: " + err.message);
-  }
-  btn.disabled = false;
+      if (!placed) {
+        bars.push({ cuts: [p], rem: +(barLen - p.len).toFixed(1) });
+      }
+    });
+
+    const pName = dict[g.pk];
+    const barsVisual = bars.map((b, bi) => {
+      const segs = b.cuts.map(ct => {
+        const pct = Math.max(8, (ct.len / barLen) * 100);
+        return `<div class="cut-seg" style="width:${pct}%">${ct.len} (${ct.tag})</div>`;
+      }).join("");
+      const remPct = Math.max(5, (b.rem / barLen) * 100);
+      return `
+        <div class="bar-row">
+          <strong style="min-width:65px;">${dict.lblBar} #${bi + 1}</strong>
+          <div class="bar-visual">
+            ${segs}
+            <div class="waste-seg" style="width:${remPct}%">${dict.lblRem}: ${b.rem}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    optHtml += `
+      <div class="bar-group">
+        <div class="bar-group-title">${pName} — 🎨 ${g.color} (${bars.length} ${dict.lblBarsUnit})</div>
+        ${barsVisual}
+      </div>
+    `;
+
+    const imgSrc = state.images[g.pk];
+    const imgCell = imgSrc ? `<img src="${imgSrc}" class="prof-thumb">` : "—";
+    orderHtml += `
+      <tr>
+        <td>${imgCell}</td>
+        <td><strong>${pName}</strong></td>
+        <td>${g.color}</td>
+        <td>${(netCm / 100).toFixed(2)} m</td>
+        <td><strong>${bars.length} ${dict.lblBarsUnit} (${barLen} cm)</strong></td>
+      </tr>
+    `;
+  });
+
+  optContainer.innerHTML = optHtml;
+  orderBody.innerHTML = orderHtml;
 }
-  btn.disabled = false;
+
+function copyWhatsApp() {
+  const dict = I18N[state.lang];
+  let lines = [`*${dict.appTitle}*`];
+  state.items.forEach((it, idx) => {
+    const c = calcItem(it);
+    const { ustKey, altKey } = getProfileKeysForItem(it);
+    lines.push(`\n*#${idx + 1} | ${it.w}×${it.h} cm | ${it.k} Kanat | ${it.color}*`);
+    lines.push(`- ${dict[ustKey]}: ${c.kasaW.toFixed(1)} cm (1)`);
+    lines.push(`- ${dict[altKey]}: ${c.kasaW.toFixed(1)} cm (1)`);
+    lines.push(`- ${dict.pYan}: ${c.kasaH.toFixed(1)} cm (2)`);
+    lines.push(`- ${dict.pKanat}: ${c.kanatW.toFixed(1)} cm (${it.k * 2})`);
+    lines.push(`- ${dict.pCita}: ${c.citaH.toFixed(1)} cm (${it.k * 2})`);
+    lines.push(`- ${dict.pCam}: ${c.camW.toFixed(1)} × ${c.camH.toFixed(1)} cm (${it.k}) = ${c.glassM2.toFixed(2)} m²`);
+  });
+  navigator.clipboard.writeText(lines.join("\n")).then(() => alert(dict.alertCopied));
 }
+
+function renderAll() {
+  renderItemsList();
+  renderDetails();
+  renderOptimizationAndOrder();
+}
+
+// Init
+loadState();
+populateColorSelect();
+renderColorTags();
+loadSettingsToInputs();
+applyLanguage();
 </script>
 </body>
 </html>
