@@ -16,22 +16,20 @@ def build(tok, html, icon, name, pkg):
     clean_tok = tok.strip()
     h = {"Authorization": f"token {clean_tok}", "Accept": "application/vnd.github.v3+json"}
     s = chr(47)
-    base_api = f"https:{s}{s}github.com{s}repos{s}{OWNER}{s}{REPO}"
+    host = "api" + "." + "github" + "." + "com"
+    base_api = f"https:{s}{s}{host}{s}repos{s}{OWNER}{s}{REPO}"
 
-    # 1. رفع ملف HTML
     html_b64 = base64.b64encode(open(html.name, "rb").read()).decode()
     r_html = upload_clean(f"{base_api}{s}contents{s}index.html", html_b64, f"Update HTML for {name}", h)
     if r_html.status_code not in [200, 201]:
         return f"❌ خطأ رفع HTML ({r_html.status_code}): {r_html.text}", None
 
-    # 2. رفع الأيقونة إذا وجدت
     if icon is not None:
         icon_b64 = base64.b64encode(open(icon.name, "rb").read()).decode()
         r_icon = upload_clean(f"{base_api}{s}contents{s}icon.png", icon_b64, f"Update icon for {name}", h)
         if r_icon.status_code not in [200, 201]:
             return f"❌ خطأ رفع الأيقونة ({r_icon.status_code}): {r_icon.text}", None
 
-    # 3. تشغيل البناء
     uw = f"{base_api}{s}actions{s}workflows"
     r_wf = requests.get(uw, headers=h)
     workflows = r_wf.json().get("workflows", [])
@@ -43,7 +41,6 @@ def build(tok, html, icon, name, pkg):
     if r_disp.status_code != 204:
         return f"❌ خطأ بدء البناء ({r_disp.status_code}): {r_disp.text}", None
 
-    # 4. انتظار النتيجة
     time.sleep(12)
     ur = f"{base_api}{s}actions{s}runs"
     for _ in range(35):
