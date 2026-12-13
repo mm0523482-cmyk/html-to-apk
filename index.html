@@ -2,333 +2,487 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>HTML2APK Pro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plise Sineklik - حاسبة وتقطيع البليسيه</title>
 <style>
-  :root {
-    --bg: #0b1120; --card: #1e293b; --border: #334155;
-    --primary: #3b82f6; --accent: #10b981; --warn: #f59e0b; --danger: #ef4444;
-    --text: #f8fafc; --muted: #94a3b8;
-  }
+  :root { --primary: #0f172a; --accent: #0284c7; --bg: #f1f5f9; --card: #ffffff; --border: #cbd5e1; }
   * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 50px; }
-  .header { text-align: center; background: linear-gradient(135deg, #1e293b, #0f172a); padding: 16px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 14px; }
-  .header h1 { margin: 0; font-size: 20px; color: #38bdf8; }
-  .header p { margin: 5px 0 0; font-size: 12px; color: var(--muted); }
-  .card { background: var(--card); padding: 15px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 14px; }
-  .card-title { font-weight: bold; font-size: 15px; color: #38bdf8; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; margin-top: 10px; }
-  input[type="text"], input[type="password"] { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: white; font-size: 14px; direction: ltr; text-align: left; }
-  .file-box { border: 2px dashed var(--border); border-radius: 12px; padding: 14px; text-align: center; background: #0f172a; cursor: pointer; margin-top: 6px; position: relative; }
-  .file-box input[type="file"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
-  .file-name { font-size: 12px; color: var(--accent); margin-top: 6px; font-weight: bold; }
-  .preview-icon { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; border: 2px solid var(--primary); margin: 10px auto 0; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
-  .preview-frame { width: 100%; height: 220px; border: 1px solid var(--border); border-radius: 10px; background: white; margin-top: 10px; display: none; }
-  .progress-wrap { display: none; margin-top: 14px; background: #0f172a; padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
-  .progress-bar-bg { width: 100%; height: 12px; background: #1e293b; border-radius: 10px; overflow: hidden; margin-top: 8px; }
-  .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #3b82f6, #10b981); transition: width 0.5s; }
-  .timer-text { font-size: 13px; color: #38bdf8; font-weight: bold; display: flex; justify-content: space-between; }
-  .btn { border: none; padding: 13px; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 15px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; color: white; margin-top: 14px; }
-  .btn-save { background: #475569; padding: 7px 12px; font-size: 12px; width: auto; margin-top: 0; }
-  .btn-build { background: linear-gradient(90deg, #2563eb, #3b82f6); }
-  .btn-build:disabled { opacity: 0.5; cursor: not-allowed; }
-  .btn-dl { background: linear-gradient(90deg, #059669, #10b981); text-decoration: none; }
-  .log-box { background: #090d16; border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: monospace; font-size: 12px; color: #a5f3fc; max-height: 170px; overflow-y: auto; line-height: 1.6; }
+  body { margin: 0; padding: 12px; background: var(--bg); color: var(--primary); }
+  .container { max-width: 900px; margin: 0 auto; }
+  .header { background: var(--primary); color: #fff; padding: 14px; border-radius: 12px; text-align: center; margin-bottom: 12px; }
+  .header h1 { margin: 0; font-size: 1.25rem; }
+  .toolbar { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 12px; }
+  .btn { border: none; padding: 9px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 5px; }
+  .btn-print { background: #2563eb; color: #fff; }
+  .btn-copy { background: #0d9488; color: #fff; }
+  .btn-share { background: #16a34a; color: #fff; }
+  .btn-clear { background: #dc2626; color: #fff; }
+  .btn-add { background: #2563eb; color: #fff; width: 100%; justify-content: center; padding: 12px; font-size: 1rem; margin-top: 12px; }
+  .btn-del { background: #ef4444; color: #fff; padding: 5px 10px; border-radius: 6px; border: none; cursor: pointer; font-weight: bold; }
+  .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-items: end; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; align-items: end; }
+  .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  label { font-size: 0.82rem; font-weight: bold; color: #334155; text-align: center; line-height: 1.3; }
+  input, select { width: 100%; min-width: 0; height: 42px; padding: 8px 6px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 1rem; text-align: center; font-weight: bold; background: #fff; color: var(--primary); }
+  input:focus, select:focus { outline: none; border-color: var(--accent); background: #f8fafc; }
+  input::placeholder { color: #64748b; font-weight: normal; font-size: 0.85rem; opacity: 0.85; }
+  .profile-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 14px; }
+  .profile-box { border: 2px solid var(--border); border-radius: 10px; padding: 10px 6px; text-align: center; cursor: pointer; background: #fff; transition: 0.2s; }
+  .profile-box.active { border-color: #0284c7; background: #e0f2fe; }
+  .profile-box img { height: 60px; width: auto; max-width: 100%; object-fit: contain; display: block; margin: 0 auto 6px; border: 1px solid #e2e8f0; border-radius: 4px; background: #fff; padding: 2px; }
+  .profile-title { font-weight: bold; font-size: 0.92rem; color: #0f172a; }
+  .profile-sub { font-size: 0.75rem; color: #64748b; margin-top: 3px; direction: ltr; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+  .tab { padding: 10px 6px; border: none; border-radius: 8px; background: #e2e8f0; font-weight: bold; cursor: pointer; font-size: 0.85rem; color: #0f172a; }
+  .tab.active { background: var(--accent); color: #fff; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.82rem; white-space: nowrap; }
+  th { background: #1e293b; color: #fff; padding: 8px 6px; text-align: center; }
+  td { border: 1px solid #cbd5e1; padding: 7px 6px; text-align: center; font-weight: 600; }
+  .sec-title { background: #e2e8f0; padding: 8px 10px; border-radius: 8px; font-weight: bold; margin-top: 12px; color: #0f172a; }
+  .check-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: bold; font-size: 0.9rem; }
+  .check-row input { width: 18px; height: 18px; margin: 0; }
+  @media print {
+    .no-print { display: none !important; }
+    .tab-content { display: block !important; }
+    body { background: #fff; padding: 0; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+  }
 </style>
 </head>
 <body>
-
-<div class="header">
-  <h1>🚀 HTML2APK Pro</h1>
-  <p>معاينة وتحويل ملفات HTML / STN إلى تطبيق APK مع عداد مباشر</p>
-</div>
-
-<div class="card">
-  <div class="card-title">
-    <span>🔐 إعدادات المستودع والمفتاح</span>
-    <button class="btn btn-save" onclick="saveConfig()">💾 حفظ المفتاح</button>
+<div class="container">
+  <div class="header">
+    <h1>نظام تفصيل وتقطيع البليسيه (Plise Sineklik)</h1>
   </div>
-  <label>اسم المستخدم (Username)</label>
-  <input type="text" id="ghUser" value="mm0523482-cmyk">
 
-  <label>اسم المستودع (Repository)</label>
-  <input type="text" id="ghRepo" value="html-to-apk">
-
-  <label>الرمز السري (GitHub Token)</label>
-  <input type="password" id="ghToken" placeholder="الصق الرمز السري هنا (ghp_...)">
-</div>
-
-<div class="card">
-  <div class="card-title"><span>📱 إعدادات التطبيق والمعاينة</span></div>
-
-  <label>اسم التطبيق (App Name)</label>
-  <input type="text" id="appName" value="Surme Tek Cam Pro">
-
-  <label>معرّف الحزمة (Package ID)</label>
-  <input type="text" id="pkgId" value="com.surmecam.pro">
-
-  <label>1. اختر ملف الكود (HTML أو STN)</label>
-  <div class="file-box">
-    <span>📄 اضغط لاختيار الملف من الهاتف</span>
-    <input type="file" id="htmlFile" accept="*/*" onchange="previewHtmlFile()">
-    <div class="file-name" id="htmlName">لم يتم اختيار ملف بعد</div>
+  <div class="toolbar no-print">
+    <button type="button" class="btn btn-print" onclick="window.print()">🖨️ طباعة / PDF</button>
+    <button type="button" class="btn btn-copy" onclick="copyReport()">📋 نسخ النص</button>
+    <button type="button" class="btn btn-share" onclick="shareReport()">📤 مشاركة</button>
+    <button type="button" class="btn btn-clear" onclick="clearAll()">🗑️ مسح الكل</button>
   </div>
-  <iframe id="htmlPreview" class="preview-frame"></iframe>
 
-  <label>2. اختر أيقونة التطبيق (PNG / JPG)</label>
-  <div class="file-box">
-    <span>🖼 اضغط لاختيار صورة الأيقونة</span>
-    <input type="file" id="iconFile" accept="image/*" onchange="previewIconFile()">
-    <div class="file-name" id="iconName">استخدام الأيقونة الافتراضية</div>
-  </div>
-  <img id="iconPreview" class="preview-icon" alt="Icon Preview">
-
-  <button class="btn btn-build" id="buildBtn" onclick="startBuild()">⚡ ابدأ التحويل والبناء الآن</button>
-
-  <div class="progress-wrap" id="progressWrap">
-    <div class="timer-text">
-      <span id="statusLabel">جاري التحضير...</span>
-      <span id="timerLabel">00:00</span>
-    </div>
-    <div class="progress-bar-bg">
-      <div class="progress-bar-fill" id="progressBar"></div>
+  <div class="card no-print">
+    <div class="grid-3">
+      <div class="field">
+        <label>طول القضيب (Boy - سم)</label>
+        <select id="barLength" onchange="toggleCustomBar(); renderAll();">
+          <option value="600" selected>600 سم (6 أمتار)</option>
+          <option value="650">650 سم (6.5 متر)</option>
+          <option value="700">700 سم (7 أمتار)</option>
+          <option value="custom">قياس مخصص...</option>
+        </select>
+      </div>
+      <div class="field" id="customBarField" style="display:none;">
+        <label>أدخل طول القضيب (سم)</label>
+        <input type="number" id="customBarVal" value="600" oninput="renderAll()">
+      </div>
+      <div class="field">
+        <label>تنظيف البداية (سم)</label>
+        <input type="number" id="trimStart" value="2" step="0.5" oninput="renderAll()">
+      </div>
+      <div class="field">
+        <label>سماكة الديسك (سم)</label>
+        <input type="number" id="bladeKerf" value="0.5" step="0.1" oninput="renderAll()">
+      </div>
     </div>
   </div>
 
-  <div id="downloadContainer"></div>
-</div>
+  <div class="tabs no-print">
+    <button type="button" class="tab active" onclick="switchTab(0)">1. الإدخال والضبط</button>
+    <button type="button" class="tab" onclick="switchTab(1)">2. جدول التفصيل</button>
+    <button type="button" class="tab" onclick="switchTab(2)">3. خطة المنشار</button>
+  </div>
 
-<div class="card">
-  <div class="card-title"><span>📋 سجل العمليات المباشر</span></div>
-  <div class="log-box" id="logBox">جاهز ✅ الصق الرمز السري واختر ملفك للبدء...</div>
+  <div class="tab-content active" id="tab0">
+    <div class="card no-print">
+      <label style="display:block; text-align:right; margin-bottom:6px;">اختر نوع البروفيل (مقطع الحلق):</label>
+      <div class="profile-selector">
+        <div class="profile-box active" id="profNew" onclick="selectProfile('new')">
+          <img src="data:image/png;base64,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" alt="النوع الجديد">
+          <div class="profile-title">النوع الجديد (Yeni)</div>
+          <div class="profile-sub">KASA: -8 / -4 | TEL: -5.5</div>
+        </div>
+        <div class="profile-box" id="profOld" onclick="selectProfile('old')">
+          <img src="data:image/png;base64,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" alt="النوع القديم">
+          <div class="profile-title">النوع القديم (Eski)</div>
+          <div class="profile-sub">KASA: -5.5 / -3 | TEL: -5.6</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>الارتفاع (Yükseklik - سم)</label>
+          <input type="number" id="inH" placeholder="أدخل الارتفاع (cm)" step="0.1" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>العرض (Genişlik - سم)</label>
+          <input type="number" id="inW" placeholder="أدخل العرض (cm)" step="0.1" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>العدد (Adet)</label>
+          <input type="number" id="inQty" value="1" min="1" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label>عدد الدرفات (الفردات)</label>
+          <select id="inSashes">
+            <option value="1" selected>1 (درفة واحدة)</option>
+            <option value="2">2 (درفتين)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>عدد الثقوب</label>
+          <input type="number" id="inHoles" value="4" min="2" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label>مسافة الثقوب من الطرفين (سم)</label>
+          <input type="number" id="inMargin" value="2" step="0.5" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>الكسرات لكل متر</label>
+          <input type="number" id="inPleatsPerM" value="45" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label>عدد كسرات يدوي (اختياري)</label>
+          <input type="number" id="inManualPleats" placeholder="تلقائي (Otomatik)" inputmode="numeric">
+        </div>
+      </div>
+      <button type="button" class="btn btn-add" onclick="addItem()">+ إضافة القياس</button>
+    </div>
+
+    <div class="card">
+      <label style="display:block; text-align:right; margin-bottom:6px;">قائمة القياسات المدخلة (Ölçü Listesi)</label>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم</th>
+              <th>النوع</th>
+              <th>الارتفاع</th>
+              <th>العرض</th>
+              <th>العدد</th>
+              <th>الدرف</th>
+              <th class="no-print">حذف</th>
+            </tr>
+          </thead>
+          <tbody id="listBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab1">
+    <div class="card">
+      <label style="display:block; text-align:right; margin-bottom:6px;">جدول تفصيل البليسيه الكامل (Plise Detay)</label>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم</th>
+              <th>KASA طول (العدد)</th>
+              <th>KASA عرض (العدد)</th>
+              <th>KANAT (العدد)</th>
+              <th>طول الغربول TEL (العدد)</th>
+              <th>عدد الكسرات</th>
+              <th>الخيط İP (العدد)</th>
+              <th>بعد الثقوب</th>
+            </tr>
+          </thead>
+          <tbody id="detailBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab2">
+    <div class="card">
+      <div class="sec-title" style="margin-top:0;">خطة المنشار (Kesim Planı - زاوية 90°)</div>
+      <div class="check-row no-print" style="margin-top:10px;">
+        <input type="checkbox" id="mergeBars" checked onchange="renderAll()">
+        <label for="mergeBars" style="text-align:right;">دمج القضبان المتشابهة</label>
+      </div>
+      <div id="cuttingContainer"></div>
+    </div>
+  </div>
 </div>
 
 <script>
-  let timerInterval = null;
-  let secondsElapsed = 0;
+var selectedProfile = 'new';
+var items = [];
 
-  window.onload = function() {
-    if (localStorage.getItem('gh_user')) document.getElementById('ghUser').value = localStorage.getItem('gh_user');
-    if (localStorage.getItem('gh_repo')) document.getElementById('ghRepo').value = localStorage.getItem('gh_repo');
-    if (localStorage.getItem('gh_token')) {
-      document.getElementById('ghToken').value = localStorage.getItem('gh_token');
-      log('✅ تم استرجاع المفتاح السري المحفوظ بنجاح.');
-    }
+try {
+  var saved = window.localStorage.getItem('plise_items');
+  if (saved) items = JSON.parse(saved);
+} catch (e) {
+  items = [];
+}
+
+function selectProfile(p) {
+  selectedProfile = p;
+  document.getElementById('profNew').classList.toggle('active', p === 'new');
+  document.getElementById('profOld').classList.toggle('active', p === 'old');
+}
+
+function toggleCustomBar() {
+  var val = document.getElementById('barLength').value;
+  document.getElementById('customBarField').style.display = (val === 'custom') ? 'flex' : 'none';
+}
+
+function getBarLen() {
+  var val = document.getElementById('barLength').value;
+  return val === 'custom' ? (parseFloat(document.getElementById('customBarVal').value) || 600) : parseFloat(val);
+}
+
+function switchTab(idx) {
+  var tabs = document.querySelectorAll('.tab');
+  var contents = document.querySelectorAll('.tab-content');
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].classList.toggle('active', i === idx);
+  }
+  for (var j = 0; j < contents.length; j++) {
+    contents[j].classList.toggle('active', j === idx);
+  }
+}
+
+function addItem() {
+  var h = parseFloat(document.getElementById('inH').value);
+  var w = parseFloat(document.getElementById('inW').value);
+  var qty = parseInt(document.getElementById('inQty').value, 10) || 1;
+  var sashes = parseInt(document.getElementById('inSashes').value, 10) || 1;
+  var holes = parseInt(document.getElementById('inHoles').value, 10) || 4;
+  var margin = parseFloat(document.getElementById('inMargin').value) || 2;
+  var ppm = parseFloat(document.getElementById('inPleatsPerM').value) || 45;
+  var manualPleats = parseInt(document.getElementById('inManualPleats').value, 10) || 0;
+
+  if (!h || !w || h <= 0 || w <= 0) {
+    alert('يرجى إدخال الارتفاع والعرض بشكل صحيح');
+    return;
+  }
+
+  items.push({
+    id: items.length + 1,
+    profile: selectedProfile,
+    h: h,
+    w: w,
+    qty: qty,
+    sashes: sashes,
+    holes: holes,
+    margin: margin,
+    ppm: ppm,
+    manualPleats: manualPleats
+  });
+  saveItems();
+  renderAll();
+  document.getElementById('inH').value = '';
+  document.getElementById('inW').value = '';
+  document.getElementById('inManualPleats').value = '';
+}
+
+function deleteItem(index) {
+  items.splice(index, 1);
+  for (var i = 0; i < items.length; i++) {
+    items[i].id = i + 1;
+  }
+  saveItems();
+  renderAll();
+}
+
+function clearAll() {
+  if (confirm('هل أنت متأكد من مسح جميع القياسات؟')) {
+    items = [];
+    saveItems();
+    renderAll();
+  }
+}
+
+function saveItems() {
+  try {
+    window.localStorage.setItem('plise_items', JSON.stringify(items));
+  } catch (e) {}
+}
+
+function fmt(n) {
+  return Math.round(n * 100) / 100;
+}
+
+function calcItem(it) {
+  var kasaH, kasaW, kanat, telLen;
+  if (it.profile === 'new') {
+    kasaH = it.h - 8;
+    kasaW = it.w - 4;
+    kanat = it.h - 8.5;
+    telLen = it.h - 5.5;
+  } else {
+    kasaH = it.h - 5.5;
+    kasaW = it.w - 3;
+    kanat = it.h - 6;
+    telLen = it.h - 5.6;
+  }
+
+  var kasaHQty = 2 * it.qty;
+  var kasaWQty = 2 * it.qty;
+  var kanatQty = it.sashes * it.qty;
+  var telQty = it.sashes * it.qty;
+
+  var spanW = it.w / it.sashes;
+  var pleats = it.manualPleats > 0 ? it.manualPleats : Math.round((spanW / 100) * it.ppm);
+  if (pleats % 2 !== 0) pleats += 1;
+
+  var ipLen = fmt(it.h + spanW + 50);
+  var ipQty = it.holes * it.sashes * it.qty;
+  var holeDist = it.holes > 1 ? fmt((kanat - 2 * it.margin) / (it.holes - 1)) : 0;
+
+  return {
+    kasaH: fmt(kasaH), kasaHQty: kasaHQty,
+    kasaW: fmt(kasaW), kasaWQty: kasaWQty,
+    kanat: fmt(kanat), kanatQty: kanatQty,
+    telLen: fmt(telLen), telQty: telQty,
+    pleats: pleats, ipLen: ipLen, ipQty: ipQty, holeDist: holeDist
   };
+}
 
-  function log(msg) {
-    const box = document.getElementById('logBox');
-    const time = new Date().toLocaleTimeString('ar-EG', { hour12: false });
-    box.innerHTML += `<div>[${time}] ${msg}</div>`;
-    box.scrollTop = box.scrollHeight;
-  }
+function renderCuttingTable(title, pieces, barLen, trim, kerf, merge) {
+  if (pieces.length === 0) return '';
+  var sorted = pieces.slice().sort(function(a, b) { return b.len - a.len; });
+  var bars = [];
 
-  function saveConfig() {
-    localStorage.setItem('gh_user', document.getElementById('ghUser').value.trim());
-    localStorage.setItem('gh_repo', document.getElementById('ghRepo').value.trim());
-    localStorage.setItem('gh_token', document.getElementById('ghToken').value.trim());
-    log('💾 تم حفظ إعدادات المستودع والمفتاح بنجاح.');
-  }
-
-  function previewHtmlFile() {
-    const file = document.getElementById('htmlFile').files[0];
-    if (!file) return;
-    document.getElementById('htmlName').textContent = '✅ ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const frame = document.getElementById('htmlPreview');
-      frame.style.display = 'block';
-      frame.srcdoc = e.target.result;
-    };
-    reader.readAsText(file);
-  }
-
-  function previewIconFile() {
-    const file = document.getElementById('iconFile').files[0];
-    if (!file) return;
-    document.getElementById('iconName').textContent = '✅ ' + file.name;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const img = document.getElementById('iconPreview');
-      img.style.display = 'block';
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function startTimer() {
-    secondsElapsed = 0;
-    document.getElementById('progressWrap').style.display = 'block';
-    document.getElementById('progressBar').style.width = '10%';
-    timerInterval = setInterval(() => {
-      secondsElapsed++;
-      const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
-      const secs = String(secondsElapsed % 60).padStart(2, '0');
-      document.getElementById('timerLabel').textContent = `${mins}:${secs}`;
-      const pct = Math.min(95, 10 + Math.floor((secondsElapsed / 150) * 85));
-      document.getElementById('progressBar').style.width = pct + '%';
-    }, 1000);
-  }
-
-  function stopTimer(success) {
-    clearInterval(timerInterval);
-    document.getElementById('progressBar').style.width = success ? '100%' : '0%';
-    document.getElementById('statusLabel').textContent = success ? '✅ اكتمل البناء!' : '❌ توقفت العملية';
-  }
-
-  function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result.split(',')[1]);
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  }
-
-  // دالة اتصال موحدة تدعم أندرويد (CapacitorHttp) والمتصفح لتجاوز أي حظر اتصال
-  async function smartRequest(url, method, token, bodyObj = null) {
-    const headers = {
-      'Authorization': 'Bearer ' + token,
-      'Accept': 'application/vnd.github+json',
-      'Content-Type': 'application/json'
-    };
-
-    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp) {
-      const options = { url, headers };
-      if (bodyObj) options.data = bodyObj;
-      let res;
-      if (method === 'GET') res = await window.Capacitor.Plugins.CapacitorHttp.get(options);
-      else if (method === 'PUT') res = await window.Capacitor.Plugins.CapacitorHttp.put(options);
-      else if (method === 'POST') res = await window.Capacitor.Plugins.CapacitorHttp.post(options);
-      return { ok: res.status >= 200 && res.status < 300, status: res.status, data: res.data };
-    } else {
-      const fetchOpts = { method, headers };
-      if (bodyObj) fetchOpts.body = JSON.stringify(bodyObj);
-      const res = await fetch(url, fetchOpts);
-      let data = {};
-      try { data = await res.json(); } catch (e) {}
-      return { ok: res.ok, status: res.status, data };
-    }
-  }
-
-  const GH_BASE = "https://" + "github.com" + "/repos/";
-
-  async function uploadToGitHub(user, repo, token, path, base64Content, message) {
-    const apiUrl = GH_BASE + `${user}/${repo}/contents/${path}`;
-    let sha = null;
-    const getRes = await smartRequest(apiUrl, 'GET', token);
-    if (getRes.ok && getRes.data && getRes.data.sha) {
-      sha = getRes.data.sha;
-    }
-
-    const body = { message, content: base64Content };
-    if (sha) body.sha = sha;
-
-    const putRes = await smartRequest(apiUrl, 'PUT', token, body);
-    if (!putRes.ok) {
-      const errMsg = (putRes.data && putRes.data.message) ? putRes.data.message : ('HTTP ' + putRes.status);
-      throw new Error(`فشل رفع ${path}: ${errMsg}`);
-    }
-  }
-
-  async function startBuild() {
-    saveConfig();
-    const user = document.getElementById('ghUser').value.trim();
-    const repo = document.getElementById('ghRepo').value.trim();
-    const token = document.getElementById('ghToken').value.trim();
-    const appName = document.getElementById('appName').value.trim() || 'My App';
-    const pkgId = document.getElementById('pkgId').value.trim() || 'com.myapp.builder';
-    const htmlFile = document.getElementById('htmlFile').files[0];
-    const iconFile = document.getElementById('iconFile').files[0];
-
-    if (!user || !repo || !token) return alert('يرجى إدخال الرمز السري (GitHub Token) أولاً!');
-    if (!htmlFile) return alert('يرجى اختيار ملف HTML أو STN أولاً!');
-
-    const btn = document.getElementById('buildBtn');
-    btn.disabled = true;
-    document.getElementById('downloadContainer').innerHTML = '';
-    document.getElementById('logBox').innerHTML = '';
-    startTimer();
-
-    try {
-      document.getElementById('statusLabel').textContent = 'جاري رفع الملفات إلى GitHub...';
-      log('⏳ جاري رفع ملف التصميم (index.html)...');
-      const htmlBase64 = await fileToBase64(htmlFile);
-      await uploadToGitHub(user, repo, token, 'index.html', htmlBase64, 'Upload index.html via Mobile App');
-      log('✅ تم رفع ملف التصميم بنجاح.');
-
-      if (iconFile) {
-        log('⏳ جاري رفع صورة الأيقونة (icon.png)...');
-        const iconBase64 = await fileToBase64(iconFile);
-        await uploadToGitHub(user, repo, token, 'icon.png', iconBase64, 'Upload icon.png via Mobile App');
-        log('✅ تم رفع الأيقونة بنجاح.');
-      }
-
-      document.getElementById('statusLabel').textContent = 'جاري تشغيل السيرفر...';
-      const wfRes = await smartRequest(GH_BASE + `${user}/${repo}/actions/workflows`, 'GET', token);
-      if (!wfRes.ok || !wfRes.data.workflows || wfRes.data.workflows.length === 0) {
-        throw new Error('لم يتم العثور على ملف Workflow في المستودع!');
-      }
-      const workflowId = wfRes.data.workflows[0].id;
-
-      log('🚀 تم إرسال أمر بناء الـ APK إلى GitHub Actions...');
-      let dispatchRes = await smartRequest(
-        GH_BASE + `${user}/${repo}/actions/workflows/${workflowId}/dispatches`,
-        'POST',
-        token,
-        { ref: 'main', inputs: { app_name: appName, package_id: pkgId } }
-      );
-
-      if (!dispatchRes.ok) {
-        dispatchRes = await smartRequest(
-          GH_BASE + `${user}/${repo}/actions/workflows/${workflowId}/dispatches`,
-          'POST',
-          token,
-          { ref: 'master', inputs: { app_name: appName, package_id: pkgId } }
-        );
-        if (!dispatchRes.ok) throw new Error('تعذر تشغيل البناء، تأكد من صلاحيات التوكن (repo + workflow).');
-      }
-
-      document.getElementById('statusLabel').textContent = 'جاري تجميع وبناء التطبيق...';
-      log('⚙️ البناء قيد التنفيذ الآن على سيرفرات GitHub...');
-      await new Promise(r => setTimeout(r, 8000));
-
-      let completed = false;
-      for (let i = 0; i < 36; i++) {
-        const runsRes = await smartRequest(GH_BASE + `${user}/${repo}/actions/runs?per_page=1`, 'GET', token);
-        const latestRun = (runsRes.ok && runsRes.data.workflow_runs) ? runsRes.data.workflow_runs[0] : null;
-
-        if (latestRun && latestRun.status === 'completed') {
-          completed = true;
-          if (latestRun.conclusion === 'success') {
-            stopTimer(true);
-            log('🎉 اكتمل بناء التطبيق بنجاح تام!');
-            document.getElementById('downloadContainer').innerHTML = `
-              <a href="${latestRun.html_url}" target="_blank" class="btn btn-dl">📥 اضغط هنا لفتح صفحة تحميل الـ APK</a>
-            `;
-          } else {
-            stopTimer(false);
-            log('❌ فشل البناء في GitHub Actions. راجع السجل في المستودع.');
-          }
+  for (var pIdx = 0; pIdx < sorted.length; pIdx++) {
+    var p = sorted[pIdx];
+    for (var i = 0; i < p.qty; i++) {
+      var placed = false;
+      for (var bIdx = 0; bIdx < bars.length; bIdx++) {
+        var b = bars[bIdx];
+        if (b.rem >= p.len + kerf) {
+          b.cuts.push(p.len);
+          b.rem = fmt(b.rem - p.len - kerf);
+          placed = true;
           break;
-        } else {
-          log(`⏳ جاري البناء (${secondsElapsed} ثانية)... الحالة: ${latestRun ? latestRun.status : 'waiting'}`);
-          await new Promise(r => setTimeout(r, 10000));
         }
       }
-
-      if (!completed) {
-        stopTimer(false);
-        log('⚠️ استغرق البناء وقتاً أطول، يمكنك متابعته من صفحة Actions في GitHub.');
+      if (!placed) {
+        var initialRem = fmt(barLen - trim - p.len - kerf);
+        bars.push({ cuts: [p.len], rem: initialRem < 0 ? 0 : initialRem });
       }
-
-    } catch (err) {
-      stopTimer(false);
-      log('❌ خطأ: ' + err.message);
-    } finally {
-      btn.disabled = false;
     }
   }
+
+  var displayBars = [];
+  if (merge) {
+    for (var k = 0; k < bars.length; k++) {
+      var bar = bars[k];
+      var key = bar.cuts.join(' + ');
+      var existing = null;
+      for (var m = 0; m < displayBars.length; m++) {
+        if (displayBars[m].key === key) {
+          existing = displayBars[m];
+          break;
+        }
+      }
+      if (existing) {
+        existing.count++;
+      } else {
+        displayBars.push({ key: key, count: 1, rem: bar.rem });
+      }
+    }
+  } else {
+    for (var n = 0; n < bars.length; n++) {
+      displayBars.push({ key: bars[n].cuts.join(' + '), count: 1, rem: bars[n].rem });
+    }
+  }
+
+  var html = '<div class="sec-title">' + title + ' — إجمالي القضبان: ' + bars.length + '</div>' +
+    '<div class="table-wrap"><table><thead><tr><th>العدد</th><th>التقطيع (سم)</th><th>الفضلة المتبقية (سم)</th></tr></thead><tbody>';
+  for (var d = 0; d < displayBars.length; d++) {
+    var db = displayBars[d];
+    html += '<tr><td>' + db.count + '</td><td dir="ltr">' + db.key + '</td><td>' + db.rem + '</td></tr>';
+  }
+  html += '</tbody></table></div>';
+  return html;
+}
+
+function renderAll() {
+  var listBody = document.getElementById('listBody');
+  var detailBody = document.getElementById('detailBody');
+  listBody.innerHTML = '';
+  detailBody.innerHTML = '';
+
+  var kasaPieces = [];
+  var kanatPieces = [];
+
+  for (var idx = 0; idx < items.length; idx++) {
+    var it = items[idx];
+    var profLabel = it.profile === 'new' ? 'جديد (Yeni)' : 'قديم (Eski)';
+    var sashLabel = it.sashes === 1 ? 'درفة' : 'درفتين';
+    listBody.innerHTML += '<tr>' +
+      '<td>' + it.id + '</td>' +
+      '<td>' + profLabel + '</td>' +
+      '<td>' + it.h + '</td>' +
+      '<td>' + it.w + '</td>' +
+      '<td>' + it.qty + '</td>' +
+      '<td>' + sashLabel + '</td>' +
+      '<td class="no-print"><button type="button" class="btn-del" onclick="deleteItem(' + idx + ')">✕</button></td>' +
+    '</tr>';
+
+    var c = calcItem(it);
+    detailBody.innerHTML += '<tr>' +
+      '<td>' + it.id + '</td>' +
+      '<td>' + c.kasaH + ' (' + c.kasaHQty + ')</td>' +
+      '<td>' + c.kasaW + ' (' + c.kasaWQty + ')</td>' +
+      '<td>' + c.kanat + ' (' + c.kanatQty + ')</td>' +
+      '<td>' + c.telLen + ' (' + c.telQty + ')</td>' +
+      '<td>' + c.pleats + '</td>' +
+      '<td>' + c.ipLen + ' (' + c.ipQty + ')</td>' +
+      '<td>' + c.holeDist + '</td>' +
+    '</tr>';
+
+    kasaPieces.push({ len: c.kasaH, qty: c.kasaHQty });
+    kasaPieces.push({ len: c.kasaW, qty: c.kasaWQty });
+    kanatPieces.push({ len: c.kanat, qty: c.kanatQty });
+  }
+
+  var barLen = getBarLen();
+  var trim = parseFloat(document.getElementById('trimStart').value) || 0;
+  var kerf = parseFloat(document.getElementById('bladeKerf').value) || 0.5;
+  var merge = document.getElementById('mergeBars').checked;
+
+  document.getElementById('cuttingContainer').innerHTML =
+    renderCuttingTable('الكشف الخارجي (KASA - 90°)', kasaPieces, barLen, trim, kerf, merge) +
+    renderCuttingTable('الدرفة المتحركة (KANAT - 90°)', kanatPieces, barLen, trim, kerf, merge);
+}
+
+function getReportText() {
+  var txt = 'كشف تفصيل البليسيه (Plise Sineklik):\n';
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    var c = calcItem(it);
+    txt += '#' + it.id + ' [' + it.h + '×' + it.w + '] (' + it.qty + '): KASA ' + c.kasaH + '(' + c.kasaHQty + ') / ' + c.kasaW + '(' + c.kasaWQty + ') | KANAT ' + c.kanat + '(' + c.kanatQty + ') | TEL ' + c.telLen + ' [كسرات ' + c.pleats + '] | İP ' + c.ipLen + ' | ثقوب ' + c.holeDist + '\n';
+  }
+  return txt;
+}
+
+function copyReport() {
+  var txt = getReportText();
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt).then(function() { alert('تم نسخ التقرير بنجاح!'); });
+  } else {
+    prompt('انسخ النص التالي:', txt);
+  }
+}
+
+function shareReport() {
+  var txt = getReportText();
+  if (navigator.share) {
+    navigator.share({ title: 'كشف البليسيه', text: txt });
+  } else {
+    copyReport();
+  }
+}
+
+renderAll();
 </script>
 </body>
 </html>
