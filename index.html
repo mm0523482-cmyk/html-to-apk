@@ -62,21 +62,14 @@
   <div class="tab" onclick="showTab(4)" data-tr="5. Ayarlar & Renkler" data-ar="5. الإعدادات والألوان">5. Ayarlar & Renkler</div>
 </div>
 
-<!-- TAB 1 -->
 <div class="section active" id="tab0">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
     <strong data-tr="Yeni Ölçü Ekle" data-ar="إضافة مقاس جديد">Yeni Ölçü Ekle</strong>
     <button class="btn" style="background:#0284c7;" onclick="loadSamples()">📋 Örnek Ölçüler</button>
   </div>
   <div class="grid-2">
-    <div>
-      <label data-tr="Genişlik / En (cm)" data-ar="العرض (cm)">Genişlik / En (cm)</label>
-      <input type="number" id="inEn" value="344" step="0.1">
-    </div>
-    <div>
-      <label data-tr="Yükseklik / Boy (cm)" data-ar="الارتفاع (cm)">Yükseklik / Boy (cm)</label>
-      <input type="number" id="inBoy" value="200" step="0.1">
-    </div>
+    <div><label data-tr="Genişlik / En (cm)" data-ar="العرض (cm)">Genişlik / En (cm)</label><input type="number" id="inEn" value="344" step="0.1"></div>
+    <div><label data-tr="Yükseklik / Boy (cm)" data-ar="الارتفاع (cm)">Yükseklik / Boy (cm)</label><input type="number" id="inBoy" value="200" step="0.1"></div>
   </div>
   <div class="grid-2">
     <div>
@@ -89,41 +82,28 @@
     </div>
     <div>
       <label data-tr="Alt Kasa Tipi" data-ar="نوع المجرى السفلي">Alt Kasa Tipi</label>
-      <select id="inKasa">
-        <option value="Eşikli">Eşikli (Eşikli Alt Kasa)</option>
-        <option value="Eşiksiz">Eşiksiz (Eşiksiz Alt Kasa)</option>
-      </select>
+      <select id="inKasa"><option value="Eşikli">Eşikli</option><option value="Eşiksiz">Eşiksiz</option></select>
     </div>
   </div>
   <div class="grid-2">
     <div>
-      <label data-tr="Sistem Rayı (Üst + Alt)" data-ar="نظام السكة">Sistem Rayı (Üst + Alt)</label>
-      <select id="inRay">
-        <option value="3 Ray">3 Ray (Üçlü Sistem)</option>
-        <option value="5 Ray" selected>5 Ray (Beşli Sistem)</option>
-      </select>
+      <label data-tr="Sistem Rayı" data-ar="نظام السكة">Sistem Rayı</label>
+      <select id="inRay"><option value="3 Ray">3 Ray</option><option value="5 Ray" selected>5 Ray</option></select>
     </div>
-    <div>
-      <label data-tr="Profil Rengi" data-ar="لون البروفيل">Profil Rengi</label>
-      <select id="inRenk"></select>
-    </div>
+    <div><label data-tr="Profil Rengi" data-ar="لون البروفيل">Profil Rengi</label><select id="inRenk"></select></div>
   </div>
   <button class="btn btn-primary" onclick="addItem()">➕ Listeye Ekle</button>
-
   <h4 style="margin:14px 0 6px 0;">Girilen Ölçüler (<span id="countBadge">0</span>)</h4>
   <table>
-    <thead>
-      <tr><th>#</th><th>En</th><th>Boy</th><th>Kanat</th><th>Sistem / Kasa</th><th>Renk</th><th>Sil</th></tr>
-    </thead>
+    <thead><tr><th>#</th><th>En</th><th>Boy</th><th>Kanat</th><th>Sistem</th><th>Renk</th><th>Sil</th></tr></thead>
     <tbody id="itemsBody"></tbody>
   </table>
 </div>
 
-<!-- TAB 2 -->
 <div class="section" id="tab1">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
     <strong>Detaylı Kesim ve Cam Listesi</strong>
-    <button class="btn btn-wa" onclick="shareWhatsApp()">📋 WhatsApp Gönder / Kopyala</button>
+    <button class="btn btn-wa" onclick="shareWhatsApp()">📋 WhatsApp / Paylaş</button>
   </div>
   <div class="filter-row">
     <button class="filter-btn active" onclick="setFilter('all', this)">Tümü</button>
@@ -133,32 +113,25 @@
   </div>
   <div id="printArea">
     <table>
-      <thead>
-        <tr><th>Poz</th><th>Parça / Profil</th><th>Renk</th><th>Ölçü (cm)</th><th>Adet</th></tr>
-      </thead>
+      <thead><tr><th>Poz</th><th>Parça / Profil</th><th>Renk</th><th>Ölçü (cm)</th><th>Adet</th></tr></thead>
       <tbody id="cutListBody"></tbody>
     </table>
   </div>
 </div>
 
-<!-- TAB 3 -->
 <div class="section" id="tab2">
-  <strong>Boy Kesim Optimizasyonu (600 cm Standart Boy)</strong>
+  <strong>Boy Kesim Optimizasyonu (600 cm)</strong>
   <div id="optContainer" style="margin-top:10px;"></div>
 </div>
 
-<!-- TAB 4 -->
 <div class="section" id="tab3">
   <strong>Malzeme ve Profil Sipariş Özeti</strong>
   <table>
-    <thead>
-      <tr><th>Profil / Malzeme</th><th>Renk</th><th>Net Metre</th><th>Gereken Boy (6m)</th></tr>
-    </thead>
+    <thead><tr><th>Profil</th><th>Renk</th><th>Net Metre</th><th>Gereken Boy (6m)</th></tr></thead>
     <tbody id="summaryBody"></tbody>
   </table>
 </div>
 
-<!-- TAB 5 -->
 <div class="section" id="tab4">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
     <strong>Ölçü Düşüm Ayarları (cm)</strong>
@@ -174,16 +147,16 @@
     <div><label>Çıta Boy Düşümü</label><input type="number" id="sCitaBoy" step="0.1"></div>
     <div><label>Kanat Fazlası (+cm)</label><input type="number" id="sKanatPay" step="0.1"></div>
     <div><label>Testere Payı (cm)</label><input type="number" id="sTestere" step="0.1"></div>
-    <div><label>2 Kanat Cam En Düzeltme</label><input type="number" id="sCam2" step="0.1"></div>
-    <div><label>3 Kanat Cam En Düzeltme</label><input type="number" id="sCam3" step="0.1"></div>
-    <div><label>4 Kanat Cam En Düzeltme</label><input type="number" id="sCam4" step="0.1"></div>
-    <div><label>5-10 Kanat Cam En Düzeltme</label><input type="number" id="sCam5" step="0.1"></div>
+    <div><label>2 Kanat Cam Düzeltme</label><input type="number" id="sCam2" step="0.1"></div>
+    <div><label>3 Kanat Cam Düzeltme</label><input type="number" id="sCam3" step="0.1"></div>
+    <div><label>4 Kanat Cam Düzeltme</label><input type="number" id="sCam4" step="0.1"></div>
+    <div><label>5-10 Kanat Cam Düzeltme</label><input type="number" id="sCam5" step="0.1"></div>
   </div>
   <hr style="border-color:var(--border);margin:14px 0;">
-  <strong>Renk Listesi Yönetimi</strong>
+  <strong>Renk Listesi</strong>
   <div style="display:flex;gap:6px;margin-top:8px;">
-    <input type="text" id="newColorInput" placeholder="Yeni renk adı (örn: Antrasit Gri)">
-    <button class="btn btn-primary" style="width:auto;" onclick="addColor()">+ Renk Ekle</button>
+    <input type="text" id="newColorInput" placeholder="Yeni renk adı">
+    <button class="btn btn-primary" style="width:auto;" onclick="addColor()">+ Ekle</button>
   </div>
   <div id="colorsList" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
 </div>
@@ -191,8 +164,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  let lang = 'tr';
-  let currentFilter = 'all';
+  let lang = 'tr', currentFilter = 'all';
   let items = JSON.parse(localStorage.getItem('surme_items') || '[]');
   let colors = JSON.parse(localStorage.getItem('surme_colors') || '["Antrasit Gri","Eloksal","Bronz","Beyaz","Siyah"]');
   const defaultSettings = { ustAlt: 0, yan: 0, camBoy: 9.5, citaBoy: 8.5, kanatPay: 2.5, testere: 0.4, cam2: 1.5, cam3: 2.0, cam4: 2.5, cam5: 3.0 };
@@ -218,8 +190,7 @@
   }
 
   function renderColors() {
-    const sel = document.getElementById('inRenk');
-    sel.innerHTML = colors.map(c => `<option value="${c}">${c}</option>`).join('');
+    document.getElementById('inRenk').innerHTML = colors.map(c => `<option value="${c}">${c}</option>`).join('');
     document.getElementById('colorsList').innerHTML = colors.map((c, i) =>
       `<span class="badge">${c} <b style="color:#ef4444;cursor:pointer;margin-left:4px;" onclick="removeColor(${i})">×</b></span>`
     ).join('');
@@ -237,24 +208,14 @@
   }
 
   function removeColor(i) {
-    if (colors.length > 1) {
-      colors.splice(i, 1);
-      localStorage.setItem('surme_colors', JSON.stringify(colors));
-      renderColors();
-    }
+    if (colors.length > 1) { colors.splice(i, 1); localStorage.setItem('surme_colors', JSON.stringify(colors)); renderColors(); }
   }
 
   function loadSettingsUI() {
-    document.getElementById('sUstAlt').value = settings.ustAlt;
-    document.getElementById('sYan').value = settings.yan;
-    document.getElementById('sCamBoy').value = settings.camBoy;
-    document.getElementById('sCitaBoy').value = settings.citaBoy;
-    document.getElementById('sKanatPay').value = settings.kanatPay;
-    document.getElementById('sTestere').value = settings.testere;
-    document.getElementById('sCam2').value = settings.cam2;
-    document.getElementById('sCam3').value = settings.cam3;
-    document.getElementById('sCam4').value = settings.cam4;
-    document.getElementById('sCam5').value = settings.cam5;
+    ['ustAlt','yan','camBoy','citaBoy','kanatPay','testere','cam2','cam3','cam4','cam5'].forEach(k => {
+      const id = 's' + k.charAt(0).toUpperCase() + k.slice(1);
+      if(document.getElementById(id)) document.getElementById(id).value = settings[k];
+    });
   }
 
   function saveSettings() {
@@ -271,16 +232,13 @@
       cam5: parseFloat(document.getElementById('sCam5').value) || 0,
     };
     localStorage.setItem('surme_settings', JSON.stringify(settings));
-    calculateAll();
-    toast('Ayarlar kaydedildi ✅');
+    calculateAll(); toast('Ayarlar kaydedildi ✅');
   }
 
   function resetSettings() {
     settings = { ...defaultSettings };
     localStorage.setItem('surme_settings', JSON.stringify(settings));
-    loadSettingsUI();
-    calculateAll();
-    toast('Varsayılan ayarlara dönüldü');
+    loadSettingsUI(); calculateAll(); toast('Varsayılan ayarlar yüklendi');
   }
 
   function addItem() {
@@ -293,58 +251,38 @@
     if (!en || !boy) return toast('Lütfen En ve Boy giriniz!');
     items.push({ en, boy, kanat, kasa, ray, renk });
     localStorage.setItem('surme_items', JSON.stringify(items));
-    renderItems();
-    toast('Listeye eklendi ✅');
+    renderItems(); toast('Eklendi ✅');
   }
 
   function loadSamples() {
-    items.push(
-      { en: 344, boy: 200, kanat: 4, kasa: 'Eşikli', ray: '5 Ray', renk: colors[0] },
-      { en: 260, boy: 185, kanat: 3, kasa: 'Eşiksiz', ray: '3 Ray', renk: colors[0] }
-    );
+    items.push({ en: 344, boy: 200, kanat: 4, kasa: 'Eşikli', ray: '5 Ray', renk: colors[0] });
     localStorage.setItem('surme_items', JSON.stringify(items));
-    renderItems();
-    toast('Örnek ölçüler eklendi');
+    renderItems(); toast('Örnek ölçü eklendi');
   }
 
-  function removeItem(i) {
-    items.splice(i, 1);
-    localStorage.setItem('surme_items', JSON.stringify(items));
-    renderItems();
-  }
+  function removeItem(i) { items.splice(i, 1); localStorage.setItem('surme_items', JSON.stringify(items)); renderItems(); }
 
   function clearAll() {
     if (confirm('Tüm listeyi temizlemek istediğinize emin misiniz?')) {
-      items = [];
-      localStorage.setItem('surme_items', JSON.stringify(items));
-      renderItems();
-      calculateAll();
-      toast('Liste temizlendi');
+      items = []; localStorage.setItem('surme_items', JSON.stringify(items)); renderItems(); calculateAll(); toast('Temizlendi');
     }
   }
 
   function renderItems() {
     document.getElementById('countBadge').textContent = items.length;
     document.getElementById('itemsBody').innerHTML = items.map((it, i) => `
-      <tr>
-        <td>${i + 1}</td><td>${it.en}</td><td>${it.boy}</td><td>${it.kanat}</td>
-        <td>${it.ray} / ${it.kasa}</td><td>${it.renk}</td>
-        <td><button class="btn btn-clear" style="padding:4px 8px;" onclick="removeItem(${i})">×</button></td>
-      </tr>
-    `).join('');
+      <tr><td>${i + 1}</td><td>${it.en}</td><td>${it.boy}</td><td>${it.kanat}</td><td>${it.ray}/${it.kasa}</td><td>${it.renk}</td>
+      <td><button class="btn btn-clear" style="padding:4px 8px;" onclick="removeItem(${i})">×</button></td></tr>`).join('');
   }
 
   function setFilter(f, btn) {
     currentFilter = f;
     document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    calculateAll();
+    btn.classList.add('active'); calculateAll();
   }
 
   function calculateAll() {
-    let cuts = [];
-    let profilePieces = {};
-
+    let cuts = [], profilePieces = {};
     items.forEach((it, idx) => {
       const poz = `P${idx + 1}`;
       const ustAltLen = +(it.en - settings.ustAlt).toFixed(1);
@@ -355,33 +293,26 @@
       const camEnLen = +(((it.en - adj) / it.kanat) + settings.kanatPay).toFixed(1);
 
       cuts.push({ poz, type: 'kasa', name: `Üst Kasa (${it.ray})`, renk: it.renk, size: `${ustAltLen}`, qty: 1 });
-      cuts.push({ poz, type: 'kasa', name: `Alt Kasa (${it.kasa} - ${it.ray})`, renk: it.renk, size: `${ustAltLen}`, qty: 1 });
+      cuts.push({ poz, type: 'kasa', name: `Alt Kasa (${it.kasa})`, renk: it.renk, size: `${ustAltLen}`, qty: 1 });
       cuts.push({ poz, type: 'kasa', name: 'Yan Kasa', renk: it.renk, size: `${yanLen}`, qty: 2 });
-      cuts.push({ poz, type: 'kanat', name: 'Kanat Baza (Üst+Alt)', renk: it.renk, size: `${camEnLen}`, qty: it.kanat * 2 });
-      cuts.push({ poz, type: 'kanat', name: 'Kanat Kenet / Dikme', renk: it.renk, size: `${citaBoyLen}`, qty: it.kanat * 2 });
-      cuts.push({ poz, type: 'cam', name: 'Temperli Cam', renk: 'Şeffaf/Renkli', size: `${camEnLen} x ${camBoyLen}`, qty: it.kanat });
+      cuts.push({ poz, type: 'kanat', name: 'Kanat Baza', renk: it.renk, size: `${camEnLen}`, qty: it.kanat * 2 });
+      cuts.push({ poz, type: 'kanat', name: 'Kanat Dikme', renk: it.renk, size: `${citaBoyLen}`, qty: it.kanat * 2 });
+      cuts.push({ poz, type: 'cam', name: 'Temperli Cam', renk: 'Cam', size: `${camEnLen} x ${camBoyLen}`, qty: it.kanat });
 
       const addP = (pName, len, q) => {
         const key = `${pName}|${it.renk}`;
         if (!profilePieces[key]) profilePieces[key] = [];
         for (let k = 0; k < q; k++) profilePieces[key].push(len);
       };
-      addP(`Üst Kasa (${it.ray})`, ustAltLen, 1);
-      addP(`Alt Kasa (${it.kasa})`, ustAltLen, 1);
-      addP('Yan Kasa', yanLen, 2);
-      addP('Kanat Baza', camEnLen, it.kanat * 2);
-      addP('Kanat Dikme', citaBoyLen, it.kanat * 2);
+      addP(`Üst Kasa (${it.ray})`, ustAltLen, 1); addP(`Alt Kasa (${it.kasa})`, ustAltLen, 1);
+      addP('Yan Kasa', yanLen, 2); addP('Kanat Baza', camEnLen, it.kanat * 2); addP('Kanat Dikme', citaBoyLen, it.kanat * 2);
     });
 
     const filtered = currentFilter === 'all' ? cuts : cuts.filter(c => c.type === currentFilter);
     document.getElementById('cutListBody').innerHTML = filtered.map(c => `
-      <tr><td>${c.poz}</td><td>${c.name}</td><td>${c.renk}</td><td><b>${c.size}</b></td><td>${c.qty}</td></tr>
-    `).join('');
+      <tr><td>${c.poz}</td><td>${c.name}</td><td>${c.renk}</td><td><b>${c.size}</b></td><td>${c.qty}</td></tr>`).join('');
 
-    const stock = 600;
-    let optHTML = '';
-    let sumHTML = '';
-
+    const stock = 600; let optHTML = '', sumHTML = '';
     for (const [key, lens] of Object.entries(profilePieces)) {
       const [pName, renk] = key.split('|');
       const sorted = [...lens].sort((a, b) => b - a);
@@ -389,59 +320,64 @@
       sorted.forEach(l => {
         let placed = false;
         for (let b of bars) {
-          const used = b.reduce((s, x) => s + x + settings.testere, 0);
-          if (used + l <= stock) { b.push(l); placed = true; break; }
+          if (b.reduce((s, x) => s + x + settings.testere, 0) + l <= stock) { b.push(l); placed = true; break; }
         }
         if (!placed) bars.push([l]);
       });
-
       const netM = (lens.reduce((s, x) => s + x, 0) / 100).toFixed(2);
       sumHTML += `<tr><td>${pName}</td><td>${renk}</td><td>${netM} m</td><td><b>${bars.length} Boy</b></td></tr>`;
-
-      optHTML += `<div style="margin-bottom:12px;"><b>${pName} (${renk}) - ${bars.length} Boy:</b>`;
-      bars.forEach((b, bi) => {
-        const used = b.reduce((s, x) => s + x, 0);
-        const waste = +(stock - used).toFixed(1);
+      optHTML += `<div style="margin-bottom:10px;"><b>${pName} (${renk}) - ${bars.length} Boy:</b>`;
+      bars.forEach(b => {
+        const waste = +(stock - b.reduce((s, x) => s + x, 0)).toFixed(1);
         const pcs = b.map(x => `<div class="bar-piece" style="width:${(x/stock)*100}%">${x}</div>`).join('');
         optHTML += `<div class="bar-visual">${pcs}<div class="bar-waste">Fire: ${waste}</div></div>`;
       });
       optHTML += `</div>`;
     }
-
     document.getElementById('optContainer').innerHTML = optHTML || '<p style="color:#94a3b8;">Ölçü ekleyin...</p>';
     document.getElementById('summaryBody').innerHTML = sumHTML;
   }
 
-  function shareWhatsApp() {
+  // دالة المشاركة الرسمية للأندرويد وواتساب
+  async function shareWhatsApp() {
     if (!items.length) return toast('Liste boş!');
+    calculateAll();
     let txt = `*🪟 Sürme Tek Cam Pro v11 - Kesim Listesi*\n\n`;
     document.querySelectorAll('#cutListBody tr').forEach(tr => {
       const tds = tr.querySelectorAll('td');
       txt += `• [${tds[0].textContent}] ${tds[1].textContent} (${tds[2].textContent}): *${tds[3].textContent} cm* x ${tds[4].textContent} Adet\n`;
     });
-    if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{});
-    window.location.href = `whatsapp://send?text=${encodeURIComponent(txt)}`;
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share) {
+      await window.Capacitor.Plugins.Share.share({ title: 'Kesim Listesi', text: txt, dialogTitle: 'Paylaş' });
+    } else if (navigator.share) {
+      navigator.share({ title: 'Kesim Listesi', text: txt });
+    } else {
+      window.open('https://wa.me' + encodeURIComponent(txt), '_blank');
+    }
   }
 
-  function exportPDF() {
-    if (!items.length) return toast('PDF için önce ölçü ekleyin!');
-    calculateAll();
-    const el = document.getElementById('printArea');
-    const opt = {
-      margin: 10,
-      filename: 'Surme_Tek_Cam_Kesim_Listesi.pdf',
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, backgroundColor: '#1e293b' },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    };
+  // دالة حفظ ومشاركة ملف PDF للأندرويد
+  async function exportPDF() {
+    if (!items.length) return toast('Önce ölçü ekleyin!');
+    showTab(1);
     toast('PDF hazırlanıyor...');
-    html2pdf().set(opt).from(el).save();
+    const el = document.getElementById('printArea');
+    const fileName = 'Surme_Kesim_Listesi.pdf';
+    const opt = { margin: 10, filename: fileName, html2canvas: { scale: 2, backgroundColor: '#1e293b' }, jsPDF: { unit: 'mm', format: 'a4' } };
+
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem && window.Capacitor.Plugins.Share) {
+      try {
+        const pdfBase64 = await html2pdf().set(opt).from(el).outputPdf('datauristring');
+        const base64Data = pdfBase64.split(',')[1];
+        const saved = await window.Capacitor.Plugins.Filesystem.writeFile({ path: fileName, data: base64Data, directory: 'CACHE' });
+        await window.Capacitor.Plugins.Share.share({ title: fileName, url: saved.uri, dialogTitle: 'PDF Kaydet / Paylaş' });
+      } catch (e) { toast('Hata: ' + e.message); }
+    } else {
+      html2pdf().set(opt).from(el).save();
+    }
   }
 
-  renderColors();
-  loadSettingsUI();
-  renderItems();
-  calculateAll();
+  renderColors(); loadSettingsUI(); renderItems(); calculateAll();
 </script>
 </body>
 </html>
